@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save My Beach · Municipality dashboard</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+@font-face{font-family:'Readex';font-weight:400;src:url(fonts/readex-pro-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Readex';font-weight:600;src:url(fonts/readex-pro-latin-600-normal.woff2) format('woff2')}
+:root{--ink:#10282E;--teal:#0B5563;--teal2:#1C7C8A;--sand:#F3EEE4;--line:#E1DCD1;--gold:#FFC93C;--red:#C8402E;--orange:#E08A1E;--green:#2F8F5B;--muted:#5C6F73}
+*{box-sizing:border-box} body{margin:0;font-family:'Readex',system-ui,sans-serif;background:var(--sand);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header b{font-size:19px} header span{opacity:.75;font-size:14px} header .sp{flex:1}
+button{font:600 15px 'Readex';border:0;border-radius:10px;padding:10px 16px;background:var(--teal);color:#fff;cursor:pointer}
+button.light{background:#E7EFEF;color:var(--teal)} button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:0 0 12px} .muted{color:var(--muted)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px} input{width:100%;font:16px 'Readex';padding:11px 12px;border:1px solid var(--line);border-radius:10px}
+.login{max-width:420px;margin:60px auto}
+.demo{background:#FFF6DC;border:1px solid #F2DC9A;border-radius:12px;padding:12px 14px;margin-top:16px;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px} .tab{background:#fff;border:2px solid var(--teal);color:var(--teal);border-radius:999px;padding:8px 16px;font-weight:600}
+.tab.on{background:var(--teal);color:#fff} .tab.off{border-color:var(--line);color:#9AA7AA;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px} .kpi b{display:block;font-size:30px;line-height:1.1} .kpi span{font-size:13px;color:var(--muted)}
+.kpi.alert b{color:var(--red)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px} @media(max-width:860px){.grid{grid-template-columns:1fr}}
+#map{height:380px;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px} th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top} th{font-size:12px;color:var(--muted);font-weight:600}
+.lv{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;color:#fff} .lv.urgent{background:var(--red)} .lv.high{background:var(--orange)}
+.st{font-size:13px} .st.solved{color:var(--green);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:10px} .bars div{flex:1;background:var(--teal2);border-radius:6px 6px 0 0;min-height:3px;position:relative}
+.bars div i{position:absolute;top:-18px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:var(--muted)}
+.days{display:flex;gap:6px;font-size:10px;color:var(--muted)} .days span{flex:1;text-align:center}
+.note{font-size:13px;color:var(--muted);margin-top:10px} .msg{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.banner{background:var(--gold);color:var(--ink);text-align:center;font-weight:600;font-size:14px;padding:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="lib/leaflet.js"></script>
+<script>
+const API_URL = "https://savemybeach.medhanitgeda41.workers.dev";   // same server as the visitor and guard apps
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let TOKEN = null; try { TOKEN = sessionStorage.getItem("muni") } catch (e) {}
+let DATA = null, BEACH = "almamzar", MAP = null;
+async function api(action, data = {}) {
+  let r; try { r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(TOKEN ? { Authorization: "Bearer " + TOKEN } : {}) }, body: JSON.stringify({ action, ...data }) }); }
+  catch (e) { throw new Error("No connection to the server. Check the internet."); }
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) { if (j.error === "auth") { signOut(); } throw new Error({ login: "Wrong username or password.", auth: "Please sign in again.", passcode: "Wrong municipality code." }[j.error] || "Something went wrong. Try again."); }
+  return j;
+}
+function signOut() { TOKEN = null; try { sessionStorage.removeItem("muni") } catch (e) {} showLogin(); }
+
+function showLogin() {
+  app.innerHTML = `<header><b>Save My Beach</b><span>Municipality dashboard</span></header>
+  <main><div class="card login"><h1>Sign in</h1><p class="muted" style="margin-top:0">For municipality staff: beach alerts and clean-up totals.</p>
+    <label for="u">Username</label><input id="u" autocomplete="username" autocapitalize="none">
+    <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()">
+    <div class="msg" id="m"></div>
+    <button onclick="signIn()" style="width:100%">Sign in</button>
+    <div class="demo"><b>Demo account</b><br>Username <b>municipality-demo</b> · Password <b>mamzar2026</b><br>
+      <button class="light" style="margin-top:8px" onclick="$('#u').value='municipality-demo';$('#p').value='mamzar2026';signIn()">Try the demo</button></div>
+  </div></main>`;
+}
+async function signIn() {
+  const user = $("#u").value.trim().toLowerCase(), pass = $("#p").value;
+  if (!user || !pass) { $("#m").textContent = "Write your username and password."; return; }
+  $("#m").textContent = "";
+  try { const r = await api("m.signin", { user, pass }); TOKEN = r.token; try { sessionStorage.setItem("muni", TOKEN) } catch (e) {} load(); }
+  catch (e) { $("#m").textContent = e.message; }
+}
+async function load() {
+  app.innerHTML = `<header><b>Save My Beach</b><span>Municipality dashboard</span></header><main><p class="muted">Loading…</p></main>`;
+  try { DATA = await api("m.overview"); draw(); } catch (e) { if (TOKEN) app.innerHTML = `<main><div class="card"><p>${esc(e.message)}</p><button onclick="load()">Try again</button></div></main>`; }
+}
+const fmtT = t => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function draw() {
+  const b = DATA.beaches.find(x => x.id === BEACH) || DATA.beaches[0], al = DATA.alerts.filter(a => a.beach === b.id);
+  const max = Math.max(1, ...b.perDay);
+  app.innerHTML = `${DATA.demo ? '<div class="banner">Demo account: read-only view</div>' : ""}
+  <header><b>Save My Beach</b><span>Municipality dashboard</span><div class="sp"></div><span>Updated ${fmtT(DATA.updated)}</span>
+    <button class="light" onclick="load()">Refresh</button><button class="light" onclick="signOut()">Sign out</button></header>
+  <main>
+    <div class="tabs">${DATA.beaches.map(x => `<button class="tab ${x.id === b.id ? "on" : ""}" onclick="BEACH='${x.id}';draw()">${esc(x.name)}</button>`).join("")}
+      <span class="tab off" title="More beaches will be added">More beaches soon</span></div>
+    <h1>${esc(b.name)} <span class="muted" style="font-size:18px">${esc(b.nameAr)}</span></h1>
+    <p class="muted" style="margin:0 0 16px">High-level alerts with their location, and visitor-assisted clean-ups as totals.</p>
+    <div class="kpis">
+      <div class="kpi alert"><b>${b.alertsOpen}</b><span>Open high-level alerts${b.urgentOpen ? ` (${b.urgentOpen} urgent)` : ""}</span></div>
+      <div class="kpi"><b>${b.solved}</b><span>Alerts solved${b.avgSolveMin != null ? ` · avg ${b.avgSolveMin} min` : ""}</span></div>
+      <div class="kpi"><b>${b.cleanups}</b><span>Visitor-assisted clean-ups</span></div>
+      <div class="kpi"><b>${b.items}</b><span>Pieces of trash collected</span></div>
+      <div class="kpi"><b>≈ ${b.litres} L</b><span>Estimated volume (≈ ${b.kg} kg${b.bags >= 1 ? `, ≈ ${Math.round(b.bags)} bags of 30 L` : ""})</span></div>
+      <div class="kpi"><b>${b.bins}</b><span>Geotagged bins</span></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Where the high-level alerts are</h2><div id="map" role="img" aria-label="Map of high-level alerts"></div>
+        <p class="note">Red = urgent, orange = high, green = solved. Clean-ups are never shown on the map: only alerts are located.</p></div>
+      <div class="card"><h2>Visitor-assisted clean-ups, last 14 days</h2>
+        <div class="bars">${b.perDay.map(v => `<div style="height:${Math.round(v / max * 100)}%"><i>${v || ""}</i></div>`).join("")}</div>
+        <div class="days">${DATA.days.map(d => `<span>${d.slice(8)}</span>`).join("")}</div>
+        <p class="note">Totals only: no visitor names and no clean-up locations. The volume is an estimate from the type of trash (for example, a bottle ≈ 0.6 L, a cup ≈ 0.35 L), to help plan collection.</p></div>
+    </div>
+    <div class="card"><h2>High-level alerts</h2>
+      ${al.length ? `<table><thead><tr><th>Level</th><th>What</th><th>When</th><th>Location</th><th>Status</th></tr></thead><tbody>
+      ${al.map(a => `<tr><td><span class="lv ${a.level}">${a.level === "urgent" ? "Urgent" : "High"}</span></td><td>${esc(a.title || a.category)}</td><td>${fmtT(a.time)}</td>
+        <td><a href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${(+a.lat).toFixed(5)}, ${(+a.lng).toFixed(5)}</a></td>
+        <td class="st ${a.status === "solved" ? "solved" : ""}">${a.status === "solved" ? "Solved ✓" : esc(a.status)}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="muted">No high-level alerts at this beach.</p>`}
+    </div>
+  </main>`;
+  if (window.L) {
+    MAP = L.map("map", { scrollWheelZoom: false }).setView([b.lat, b.lng], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(MAP);
+    const pts = [];
+    al.forEach(a => { pts.push([a.lat, a.lng]);
+      L.circleMarker([a.lat, a.lng], { radius: 10, weight: 3, color: "#fff", fillOpacity: 1, fillColor: a.status === "solved" ? "#2F8F5B" : a.level === "urgent" ? "#C8402E" : "#E08A1E" })
+        .addTo(MAP).bindPopup(`<b>${esc(a.title || a.category)}</b><br>${a.level === "urgent" ? "Urgent" : "High"} · ${esc(a.status)}<br>${fmtT(a.time)}`); });
+    if (pts.length > 1) MAP.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
+  }
+}
+TOKEN ? load() : showLogin();
+</script>
+</body>
+</html>

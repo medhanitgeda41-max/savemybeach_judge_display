@@ -1,0 +1,12 @@
+# Optional: deploy from a terminal with `npx wrangler deploy` (the dashboard steps in README.md do the same).
+# Secrets are added with `npx wrangler secret put FIREBASE_SA` (and the others in README.md), never written here.
+name = "savemybeach"
+main = "savemybeach-worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+FIREBASE_DB = "https://<your-project>-default-rtdb.firebaseio.com"
+ALLOWED_ORIGIN = "https://<visitor>.onrender.com,https://<guard>.onrender.com,https://<municipality>.onrender.com"
+
+[triggers]
+crons = ["* * * * *"]

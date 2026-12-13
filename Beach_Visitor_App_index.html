@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Save My Beach</title>
+<meta name="theme-color" content="#0F3A44">
+<meta name="description" content="Report trapped animals and oil, clean up plastic and earn rewards on our beaches. · أبلغ عن الحيوانات العالقة والزيت ونظّف الشاطئ واكسب المكافآت.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Save My Beach">
+<style>
+:root{--dark:#0E2A36;--deep:#16394A;--sea:#1C8A8A;--teal:#167A6B;--coral:#F08A4B;--coral-d:#B4531A;--sand:#F3E3C3;--light:#F7FBFA;--body:#3C5560;--soft:#D3E4E2;--red:#C8362C;--amber:#D98A1A;
+  --r:22px;--shadow:0 10px 30px rgba(14,42,54,.14);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#CFE8EA}
+html,body{margin:0;min-height:100%;color:var(--dark)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg svg{width:100%;height:100%;display:block}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:rgba(14,42,54,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
+header .logo{width:34px;height:34px;border-radius:10px;background:var(--coral);display:grid;place-items:center;font-size:19px}
+header h1{font-size:19px;margin:0;font-weight:750;letter-spacing:.2px;flex:1}
+header small{display:block;font-size:11.5px;font-weight:500;opacity:.75;letter-spacing:.3px}
+.pill{background:rgba(255,255,255,.14);border-radius:999px;padding:7px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:rgba(255,255,255,.93);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card.dark{background:rgba(14,42,54,.92);color:#fff}
+.card h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:6px 0;color:var(--body);line-height:1.45;font-size:15.5px}
+.card.dark p{color:#BFD8D5}
+.hero{text-align:center;padding:26px 20px}
+.hero .big{font-size:56px;line-height:1;margin-bottom:8px}
+.hero h2{font-size:25px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 18px;font-size:17px;font-weight:700;cursor:pointer;background:var(--dark);color:#fff;text-decoration:none;margin-top:10px;font-family:inherit}
+.btn.coral{background:var(--coral);color:#22140a}
+.btn.teal{background:var(--teal)}
+.btn.ghost{background:transparent;color:var(--dark);border:2px solid var(--soft)}
+.btn.small{padding:10px 14px;font-size:15px;border-radius:12px;width:auto;margin-top:0}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.camera{padding:22px;font-size:20px;border-radius:20px;box-shadow:0 8px 22px rgba(240,138,75,.45)}
+.row{display:flex;gap:10px;align-items:center}
+.row > *{flex:1}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.way{border-radius:16px;padding:12px;font-size:13.5px;line-height:1.35;color:var(--body);background:var(--light);border:1.5px solid var(--soft)}
+.way b{display:block;color:var(--dark);font-size:14.5px;margin-bottom:3px}
+.badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;letter-spacing:.4px}
+.b-urgent{background:#FBE1DE;color:var(--red)} .b-high{background:#FCEBD2;color:#8A4F06} .b-review{background:#E6ECEF;color:#3C5560}
+.b-ok{background:#DDF2EC;color:var(--teal)} .b-done{background:#DDF2EC;color:var(--teal)}
+.photo{width:100%;border-radius:16px;display:block;max-height:300px;object-fit:cover;margin:10px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin-top:8px}
+.kv b{color:var(--dark)} .kv span{color:var(--body)}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid var(--soft);border-top-color:var(--coral);animation:sp 1s linear infinite;margin:6px auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:10px;text-align:left}
+.step{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--body)}
+.step i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:13px;font-weight:800;color:var(--dark);flex:none}
+.step.on i{background:var(--coral)} .step.ok i{background:var(--teal);color:#fff}
+.bin{display:flex;align-items:center;gap:14px}
+.arrow{width:74px;height:74px;border-radius:50%;background:var(--dark);display:grid;place-items:center;flex:none}
+.arrow svg{transition:transform .4s}
+.dist{font-size:34px;font-weight:800;line-height:1}
+.timer{font-variant-numeric:tabular-nums}
+.points-big{font-size:54px;font-weight:850;line-height:1;color:var(--coral)}
+.offer{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E5EFEE}
+.offer:first-of-type{border-top:0}
+.offer .o-main{flex:1} .offer b{display:block} .offer span{font-size:14px;color:var(--body)}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;letter-spacing:4px;background:var(--light);border:2px dashed var(--coral);border-radius:14px;padding:10px;text-align:center;margin:8px 0}
+.list-item{padding:12px 0;border-top:1px solid #E5EFEE}
+.list-item:first-child{border-top:0}
+.muted{color:var(--body);font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #DCE8E7;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 2px;font-size:12px;font-weight:700;color:#6B8590;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;cursor:pointer}
+nav.tabs button span{font-size:22px;line-height:1}
+nav.tabs button.on{color:var(--dark)}
+input,select{width:100%;font-size:17px;padding:13px 14px;border:1.5px solid var(--soft);border-radius:14px;font-family:inherit;background:#fff;color:var(--dark);margin-top:6px}
+label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-top:12px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--light);border:2px solid var(--soft);cursor:pointer}
+.switch.on{background:#DDF2EC;border-color:var(--teal)}
+.knob{width:58px;height:34px;border-radius:999px;background:#B8C9CC;position:relative;flex:none;transition:.2s}
+.knob::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on .knob{background:var(--teal)} .switch.on .knob::after{left:28px}
+.alert{border-left:6px solid var(--amber)}
+.alert.urgent{border-left-color:var(--red)}
+.alert.new-flash{animation:flash 1s ease-in-out 3}
+@keyframes flash{50%{box-shadow:0 0 0 6px rgba(200,54,44,.35)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--light);border-radius:16px;padding:12px}
+.tile b{display:block;font-size:26px} .tile span{font-size:13px;color:var(--body)}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.subtabs button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;background:rgba(255,255,255,.85);color:var(--dark);white-space:nowrap;font-family:inherit;cursor:pointer}
+.subtabs button.on{background:var(--dark);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90%;box-shadow:var(--shadow);font-size:15px}
+.hidden{display:none!important}
+.qr{display:flex;justify-content:center;margin:10px 0} .qr svg{width:200px;height:200px;background:#fff;padding:8px;border-radius:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#B8C9CC;margin-right:6px} .dot.on{background:#21B07A}
+.sev{display:flex;gap:5px;margin:10px 0 4px}.sev i{flex:1;height:12px;border-radius:6px;background:#E1EAEA}
+.sev i.on1{background:#7FB8A8}.sev i.on2{background:#E4C04A}.sev i.on3{background:#F0A04B}.sev i.on4{background:#E0603A}.sev i.on5{background:#C8362C}
+.sevlbl{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.reasons{margin:8px 0 0;padding-left:20px;color:var(--body);font-size:15px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:var(--light);border:1.5px solid var(--soft);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--dark)}
+.next{background:var(--light);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px;color:var(--body)}
+.foot{text-align:center;font-size:12.5px;color:#36515C;margin:18px 0 4px}
+.welcome{padding:26px 6px 150px;color:var(--dark)}
+.welcome h2{font-size:30px;line-height:1.12;margin:0 0 6px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.welcome p{margin:0;font-size:16px;color:#21424F;font-weight:600}
+.foot a{color:inherit}
+.pts{width:100%;border-collapse:collapse;border:none;margin:6px 0 10px}
+.pts td{border:none;padding:7px 0;font-size:15px}
+.pts td:last-child{text-align:right;font-weight:700;color:var(--coral);white-space:nowrap}
+#locask{position:fixed;inset:0;background:rgba(10,30,40,.55);display:flex;align-items:center;justify-content:center;z-index:2000;padding:18px}
+#locask .locbox{background:#fff;border-radius:22px;padding:24px 20px;max-width:380px;width:100%;max-height:92vh;overflow:auto;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#locask .card{box-shadow:none;margin:0;padding:0}
+.aisw{display:flex;gap:6px;background:var(--light);border:1.5px solid var(--soft);border-radius:16px;padding:5px;margin-top:8px}
+.aisw button{flex:1;border:0;border-radius:12px;padding:11px 6px;font-weight:700;font-size:14.5px;background:transparent;color:var(--body);font-family:inherit;cursor:pointer}
+.aisw button.on{background:var(--dark);color:#fff}
+.aisw button:disabled{opacity:.4}
+details.more summary{cursor:pointer;list-style:none;color:var(--body)} details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:" ▾"} details.more[open] summary::after{content:" ▴"}
+/* ---- v27: icons, Arabic (RTL), points ring, guard strip ---- */
+html[dir=rtl] body{font-family:"Segoe UI",Tahoma,"Geeza Pro","Noto Naskh Arabic",-apple-system,Arial,sans-serif}
+.lang{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:38px;height:34px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
+header .pill{cursor:pointer}
+.gstrip{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#0E2A36,#1C5A62);color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;text-decoration:none;font-weight:700;font-size:14.5px;box-shadow:var(--shadow)}
+.gstrip .gi{font-size:22px} .gstrip span{flex:1} .gstrip b{background:var(--coral);color:#22140a;border-radius:999px;padding:6px 12px;font-size:13px}
+.openbar{display:flex;gap:8px;margin-bottom:12px} .openbar .btn{margin:0;padding:12px;font-size:15px}
+.hero .lead{font-size:15px;color:var(--body);margin:2px 0 0}
+.btn.gal{background:rgba(255,255,255,.7);color:var(--dark);border:2px dashed #B9D3D0;padding:11px;font-size:15px;margin-top:10px}
+.icons2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ic2{border-radius:18px;padding:12px 8px;text-align:center;background:var(--light);border:1.5px solid var(--soft)}
+.ic2 .em{font-size:26px;letter-spacing:2px;line-height:1.2}
+.ic2 .ar{font-size:13px;font-weight:800;color:var(--dark);margin-top:6px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.ic2.danger{border-color:#F2C2BC;background:#FFF5F3} .ic2.small{border-color:#BFE3D8;background:#F2FBF8}
+.pcard{display:flex;align-items:center;gap:16px;cursor:pointer}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring > svg{width:104px;height:104px;transform:rotate(-90deg)}
+html[dir=rtl] .ring > svg{transform:rotate(-90deg) scaleY(-1)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
+.ring .in b{font-size:30px;font-weight:850;color:var(--dark)} .ring .in small{display:block;font-size:12px;color:var(--body);font-weight:700;margin-top:3px}
+.pinfo{flex:1;min-width:0}
+.medal{display:inline-flex;align-items:center;gap:6px;background:#F4EBDD;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
+.goal{display:flex;align-items:center;gap:10px;margin-top:10px}
+.goal .gic{width:42px;height:42px;border-radius:14px;background:#FDE7D6;display:grid;place-items:center;font-size:22px;flex:none}
+.goal b{display:block;font-size:15px;line-height:1.25} .goal small{color:var(--body);font-size:13px}
+.bar{height:9px;border-radius:5px;background:#E1EAEA;overflow:hidden;margin-top:8px} .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),#F6B26B);border-radius:5px}
+.lvls{display:flex;justify-content:space-between;gap:6px;margin-top:12px}
+.lvls div{flex:1;text-align:center;border-radius:14px;padding:8px 2px;background:var(--light);font-size:12px;font-weight:700;color:var(--body);opacity:.55}
+.lvls div.on{opacity:1;background:#FFF1E4;color:var(--dark);box-shadow:inset 0 0 0 2px var(--coral)} .lvls div.got{opacity:1}
+.lvls div span{display:block;font-size:24px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.quick a,.quick button{background:rgba(255,255,255,.93);border-radius:18px;padding:12px 6px;text-align:center;text-decoration:none;color:var(--dark);font-weight:700;font-size:12.5px;box-shadow:var(--shadow);border:0;font-family:inherit;cursor:pointer}
+.quick span{display:block;font-size:26px;margin-bottom:4px}
+.tips{display:grid;gap:8px;margin-top:10px}
+.tip{display:flex;gap:10px;align-items:flex-start;background:var(--light);border-radius:14px;padding:10px 12px;font-size:14.5px;color:var(--body);line-height:1.35}
+.tip i{font-style:normal;font-size:22px;line-height:1;flex:none}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:12px 0 4px;text-align:center}
+.flow div{flex:1;font-size:12px;font-weight:700;color:var(--body)} .flow div span{display:block;font-size:28px;margin-bottom:2px}
+.flow div.ok{color:var(--teal)} .flow div.on{color:var(--dark)} .flow em{font-style:normal;color:#9DB3B8;font-size:18px}
+details.info{margin-top:10px;background:var(--light);border-radius:14px;padding:10px 14px}
+details.info summary{cursor:pointer;font-weight:700;color:var(--body);font-size:14px;list-style:none} details.info summary::-webkit-details-marker{display:none}
+#catBar button{background:var(--light)} #catBar button.on{background:var(--dark);color:#fff}
+.vcard{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-top:1px solid #E5EFEE} .vcard:first-child{border-top:0}
+.vtitle{display:flex;align-items:center;gap:10px} .vtitle b{font-size:17px;color:var(--dark)} .vtitle .vic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#EEF4F2;flex:none}
+.vline{font-size:14px;color:var(--body)} .vline b{color:var(--dark)}
+.vlink{display:block;padding:10px 12px;border:1px solid #DCE7E5;border-radius:12px;color:var(--teal);font-weight:700;text-decoration:none;font-size:14px}
+.vmap{height:140px;border-radius:12px;overflow:hidden;background:#E8EFEE}
+.vcard .btn{margin-top:4px}
+.vrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E5EFEE} .vrow:first-of-type{border-top:0}
+.vrow .vic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--light);flex:none}
+.vrow .vm{flex:1;min-width:0} .vrow .vm b{display:block;font-size:15px} .vrow .vm span{font-size:13px;color:var(--body)}
+.earn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.earn div{background:var(--light);border-radius:14px;padding:10px 4px;text-align:center;font-size:12.5px;color:var(--body);font-weight:700}
+.earn div span{display:block;font-size:22px} .earn div b{display:block;color:var(--coral);font-size:16px}
+html[dir=rtl] .pts td:last-child{text-align:left}
+html[dir=rtl] .reasons{padding-left:0;padding-right:20px}
+html[dir=rtl] .steps{text-align:right}
+
+/* ================= v29: 'Gulf coast' look - real Al Dhafra photos, line icons, calm colours ================= */
+@font-face{font-family:"Reem Kufi";font-weight:600;font-display:swap;src:url("fonts/reem-kufi-arabic-600-normal.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E}
+@font-face{font-family:"Reem Kufi";font-weight:600;font-display:swap;src:url("fonts/reem-kufi-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212}
+@font-face{font-family:"Reem Kufi";font-weight:700;font-display:swap;src:url("fonts/reem-kufi-arabic-700-normal.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E}
+@font-face{font-family:"Reem Kufi";font-weight:700;font-display:swap;src:url("fonts/reem-kufi-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212}
+@font-face{font-family:"Readex Pro";font-weight:400;font-display:swap;src:url("fonts/readex-pro-arabic-400-normal.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E}
+@font-face{font-family:"Readex Pro";font-weight:400;font-display:swap;src:url("fonts/readex-pro-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212}
+@font-face{font-family:"Readex Pro";font-weight:500;font-display:swap;src:url("fonts/readex-pro-arabic-500-normal.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E}
+@font-face{font-family:"Readex Pro";font-weight:500;font-display:swap;src:url("fonts/readex-pro-latin-500-normal.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212}
+@font-face{font-family:"Readex Pro";font-weight:600;font-display:swap;src:url("fonts/readex-pro-arabic-600-normal.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200E}
+@font-face{font-family:"Readex Pro";font-weight:600;font-display:swap;src:url("fonts/readex-pro-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212}
+:root{--dark:#0F3A44;--deep:#0F3A44;--sea:#1E6E6E;--teal:#1E6E6E;--coral:#1E6E6E;--coral-d:#164F50;--sand:#E7D3AE;--light:#F3F6F5;--body:#4A6068;--soft:#DCE5E3;
+  --red:#B8372B;--amber:#C27A1A;--gold:#B8862B;--pearl:#F2F5F3;--r:16px;--shadow:0 1px 2px rgba(15,58,68,.06),0 6px 18px rgba(15,58,68,.07);
+  font-family:"Readex Pro",-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+html{background:var(--pearl)} body{background:var(--pearl);color:var(--dark)}
+html[dir=rtl] body{font-family:"Readex Pro",Tahoma,"Geeza Pro",sans-serif}
+h1,h2,h3,.welcome h2,.dist,.points-big,.ring .in b{font-family:"Reem Kufi","Readex Pro",Tahoma,sans-serif;letter-spacing:.2px}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;color:var(--teal)}
+.ics,.chips span.ics,.vm span.ics,.goal small .ics{display:inline!important;background:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;font:inherit!important;color:inherit;letter-spacing:inherit} .btn .ic,.gstrip .ic,header .ic,nav.tabs .ic{color:currentColor}
+.ic.star{color:var(--gold);fill:var(--gold)} .ic.bronze{color:#A0673A} .ic.silver{color:#8A979C} .ic.gold{color:var(--gold)} .ic.plat{color:#3E8FA0}
+.ic.danger{color:var(--red)} .ic.warn{color:var(--amber)} .ic.ok{color:#2E7D55}
+header{background:var(--dark);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+header .logo{background:#fff;color:var(--dark);border-radius:9px;font-size:18px}
+header h1{font-weight:700;font-size:19px}
+.pill{background:rgba(255,255,255,.1);font-weight:600} .lang{background:rgba(255,255,255,.1);font-weight:700}
+main{max-width:600px;padding:0 16px 16px}
+.card{background:#fff;border:1px solid var(--soft);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+.card h2{font-weight:700;font-size:21px} .card p{color:var(--body)}
+.card.dark{background:var(--dark);border-color:var(--dark)}
+.btn{border-radius:12px;font-weight:600;background:var(--dark)} .btn.coral{background:var(--teal);color:#fff} .btn.teal{background:var(--teal)}
+.btn.ghost{border:1.5px solid var(--soft);color:var(--dark);background:#fff} .btn.red{background:var(--red)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #E0B35A;outline-offset:2px}
+.btn.camera{box-shadow:none}
+.badge{font-weight:700;letter-spacing:0} .chips span{font-weight:600}
+.tip{background:var(--light);border:1px solid var(--soft)} .tip i .ic{width:22px;height:22px}
+.next{background:#EEF4F2;border-inline-start:3px solid var(--teal);border-radius:10px}
+.sev i.on1{background:#7FB8A8}.sev i.on2{background:#D6B44A}.sev i.on3{background:#D98A3E}.sev i.on4{background:#C9573A}.sev i.on5{background:var(--red)}
+.spin{border-top-color:var(--teal)}
+nav.tabs{background:#fff;border-top:1px solid var(--soft)} nav.tabs button{color:#7A8F95;font-weight:600} nav.tabs button span{font-size:22px}
+nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--dark)} nav.tabs button.on .ic{color:var(--teal)}
+/* home: a real photo of the Al Dhafra coast */
+.shore{position:relative;margin:0 -16px 14px;min-height:330px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 20px 20px;
+  background:#16424B center 55%/cover no-repeat;overflow:hidden}
+.shore::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,35,42,.15) 0%,rgba(10,35,42,.25) 40%,rgba(10,35,42,.82) 100%)}
+.shore>*{position:relative}
+.shore h2{font-family:"Reem Kufi","Readex Pro",sans-serif;font-size:34px;line-height:1.1;margin:0 0 6px;font-weight:700;max-width:420px}
+.shore p{margin:0 0 16px;color:#E3EEEC;font-size:15.5px;max-width:420px}
+.shore .btn.camera{background:#fff;color:var(--dark);padding:17px;font-size:18px;border-radius:14px;margin-top:0}
+.shore .btn.camera .ic{color:var(--teal)}
+.shore .gal{background:transparent;border:1.5px solid rgba(255,255,255,.45);color:#fff;padding:11px;font-size:14.5px;border-radius:12px;margin-top:8px}
+.shore .gal .ic{color:#fff}
+.shore small.credit{position:absolute;top:10px;inset-inline-end:12px;font-size:10.5px;color:rgba(255,255,255,.75)}
+.gstrip{background:#fff;color:var(--dark);border:1px solid var(--soft);box-shadow:var(--shadow);border-radius:12px;font-weight:600}
+.gstrip a b{background:var(--dark)!important;color:#fff!important;border-radius:9px;padding:7px 12px;font-weight:600}
+.gstrip a b .ic{color:#fff}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.how div{background:#fff;border:1px solid var(--soft);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.how b{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:4px} .how b .ic{width:22px;height:22px}
+.how span{font-size:13.5px;color:var(--body);line-height:1.4;display:block}
+.how .danger{border-top:3px solid var(--red)} .how .small{border-top:3px solid #2E7D55}
+.goal .gic{background:#EEF4F2;border-radius:12px} .goal .gic .ic{width:22px;height:22px}
+.medal{background:#F4EFE4;font-weight:600}
+.bar i{background:linear-gradient(90deg,var(--teal),#3FA08F)}
+.ring .in b{font-weight:700}
+.quick a,.quick button{background:#fff;border:1px solid var(--soft);border-radius:14px;font-weight:600}
+.quick span .ic{width:26px;height:26px}
+.coast{border-radius:14px;overflow:hidden;margin-bottom:14px;background:#fff;border:1px solid var(--soft);box-shadow:var(--shadow)}
+.coast .ph{height:150px;background:#16424B center/cover no-repeat}
+.coast .rows{padding:6px 16px 10px}
+.coast .rows a{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid #E7EEEC;color:var(--dark);text-decoration:none;font-weight:500}
+.coast .rows a:first-child{border-top:0} .coast h3{margin:14px 16px 0;font-size:17px}
+.foot{color:var(--body)} .foot .credits{font-size:11px;margin-top:6px;opacity:.85}
+.lvls div{border-radius:10px} .lvls div.on{background:#EEF4F2;box-shadow:inset 0 0 0 2px var(--teal)}
+.vrow .vic{border-radius:12px;background:#EEF4F2} .vrow .vic .ic{width:24px;height:24px}
+.earn div{border-radius:10px;background:var(--light)} .earn div span .ic{width:22px;height:22px}
+.flow div span .ic{width:28px;height:28px} .flow div.ok span .ic{color:#2E7D55}
+.ic2,.icons2{display:none}
+.hero .big .ic{width:54px;height:54px} .big .ic{width:54px;height:54px}
+#locask .locbox{border-radius:16px} #locask .big .ic{width:48px;height:48px}
+.toast{border-radius:12px}
+
+.earnbox p{font-size:14.5px}
+.earn2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.earn2 button{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:var(--light);border:1px solid var(--soft);border-radius:12px;padding:12px 6px;font-family:inherit;color:var(--dark);cursor:pointer}
+.earn2 button:hover{border-color:var(--teal)} .earn2 button:active{transform:scale(.98)}
+.earn2 .ei .ic{width:24px;height:24px} .earn2 b{font-size:16px;color:var(--teal)} .earn2 .en{font-size:13px;font-weight:600}
+.earn2 small{font-size:11.5px;color:var(--body);line-height:1.3}
+.earn2 .animal b{color:var(--red)}
+@media (max-width:420px){.earn2{grid-template-columns:repeat(2,1fr)}}
+.howsteps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:st}
+.howsteps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--body);line-height:1.4;counter-increment:st}
+.howsteps .si{width:36px;height:36px;border-radius:10px;background:#EEF4F2;display:grid;place-items:center;flex:none;position:relative}
+.howsteps .si .ic{width:20px;height:20px}
+.howsteps .si::after{content:counter(st);position:absolute;top:-6px;inset-inline-end:-6px;width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+
+.acc h3{margin-bottom:4px} .accrow{display:flex;align-items:center;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 20px "Reem Kufi",sans-serif;flex:none}
+.demoacc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border:1.5px dashed var(--soft);border-radius:12px;font-size:14px}
+
+.qrrow{margin-bottom:8px} .qrrow .btn{margin-top:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<header>
+  <div class="logo">🐢</div>
+  <h1><span id="hdrName">Save My Beach</span><small id="hdrSub"></small></h1>
+  <button class="lang" id="langBtn" onclick="toggleLang()" aria-label="Language">ع</button>
+  <div class="pill" id="hdrPill" onclick="userGo('mine')">⭐ 0</div>
+</header>
+
+<main id="main"></main>
+
+<nav class="tabs" id="tabs"></nav>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="gal" accept="image/*" class="hidden">
+
+<script>
+"use strict";
+// ======================= SETTINGS =======================
+const API_URL = "https://savemybeach.medhanitgeda41.workers.dev";   // <- your Cloudflare Worker address
+// =========================================================
+const $ = s => document.querySelector(s);
+const main = $("#main");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+
+// ---------- line icons instead of emoji (Lucide icons, ISC licence) ----------
+const ICON_SVG = {"🔳": "<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /> <path d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /> <path d=\"M21 21v.01\" /> <path d=\"M12 7v3a2 2 0 0 1-2 2H7\" /> <path d=\"M3 12h.01\" /> <path d=\"M12 3h.01\" /> <path d=\"M12 16v.01\" /> <path d=\"M16 12h1\" /> <path d=\"M21 12v.01\" /> <path d=\"M12 21v-1\" />", "⭐": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "📷": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "♻": "<path d=\"M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.79 1.79 0 0 1-.004-1.784L7.196 9.5\" /> <path d=\"M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.78 1.78 0 0 0 0-1.775l-1.226-2.12\" /> <path d=\"m14 16-3 3 3 3\" /> <path d=\"M8.293 13.596 7.196 9.5 3.1 10.598\" /> <path d=\"m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.78 1.78 0 0 1 1.546.888l3.943 6.843\" /> <path d=\"m13.378 9.633 4.096 1.098 1.097-4.096\" />", "🗑": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "📍": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />", "🏖": "<path d=\"M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4\" /> <path d=\"M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3\" /> <path d=\"M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35\" /> <path d=\"M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14\" />", "🎁": "<path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />", "🤖": "<path d=\"M12 8V4H8\" /> <rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\" /> <path d=\"M2 14h2\" /> <path d=\"M20 14h2\" /> <path d=\"M15 13v2\" /> <path d=\"M9 13v2\" />", "🥤": "<path d=\"m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8\" /> <path d=\"M5 8h14\" /> <path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\" /> <path d=\"m12 8 1-6h2\" />", "🔒": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "🛟": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m4.93 4.93 4.24 4.24\" /> <path d=\"m14.83 9.17 4.24-4.24\" /> <path d=\"m14.83 14.83 4.24 4.24\" /> <path d=\"m9.17 14.83-4.24 4.24\" /> <circle cx=\"12\" cy=\"12\" r=\"4\" />", "✅": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "🧭": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" />", "🏪": "<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\" /> <path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\" /> <path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\" />", "🚨": "<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" /> <path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" /> <path d=\"M21 12h1\" /> <path d=\"M18.5 4.5 18 5\" /> <path d=\"M2 12h1\" /> <path d=\"M12 2v1\" /> <path d=\"m4.929 4.929.707.707\" /> <path d=\"M12 12v6\" />", "🛍": "<path d=\"M16 10a4 4 0 0 1-8 0\" /> <path d=\"M3.103 6.034h17.794\" /> <path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\" />", "🐢": "<path d=\"m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4z\" /> <path d=\"M4.82 7.9 8 10\" /> <path d=\"M15.18 7.9 12 10\" /> <path d=\"M16.93 10H20a2 2 0 0 1 0 4H2\" />", "✓": "<path d=\"M20 6 9 17l-5-5\" />", "✋": "<path d=\"M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "🧤": "<path d=\"M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "⚠": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "🎟": "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" /> <path d=\"M13 5v2\" /> <path d=\"M13 17v2\" /> <path d=\"M13 11v2\" />", "🛢": "<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05\" /> <path d=\"M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\" />", "🔎": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "📴": "<path d=\"M12 20h.01\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" /> <path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\" /> <path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\" /> <path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\" /> <path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\" /> <path d=\"m2 2 20 20\" />", "📨": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /> <path d=\"M20.7 3.3 9.34 14.66\" />", "🌊": "<path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" />", "🖼": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />", "📞": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />", "📏": "<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" /> <path d=\"m14.5 12.5 2-2\" /> <path d=\"m11.5 9.5 2-2\" /> <path d=\"m8.5 6.5 2-2\" /> <path d=\"m17.5 15.5 2-2\" />", "😕": "<path d=\"M15 10V9\" /> <path d=\"M9 10V9\" /> <path d=\"M9 16a5 5 0 0 1 6 0\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "🕒": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "🏙": "<path d=\"M10 12h4\" /> <path d=\"M10 8h4\" /> <path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" /> <path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\" /> <path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\" />", "⏳": "<path d=\"M5 22h14\" /> <path d=\"M5 2h14\" /> <path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /> <path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />", "☀": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "🗂": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />", "🕸": "<path d=\"M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6\" /> <path d=\"M18 12v.5\" /> <path d=\"M16 17.93a9.77 9.77 0 0 1 0-11.86\" /> <path d=\"M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33\" /> <path d=\"M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4\" /> <path d=\"m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98\" />", "🥫": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <path d=\"m7.5 4.27 9 5.15\" />", "🚑": "<path d=\"M10 10H6\" /> <path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /> <path d=\"M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14\" /> <path d=\"M8 8v4\" /> <path d=\"M9 18h6\" /> <circle cx=\"17\" cy=\"18\" r=\"2\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" />", "🗺": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\" /> <path d=\"M15 5.764v15\" /> <path d=\"M9 3.236v15\" />", "🍔": "<path d=\"m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777\" /> <path d=\"M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25\" /> <path d=\"M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9\" /> <path d=\"m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2\" /> <rect width=\"20\" height=\"4\" x=\"2\" y=\"11\" rx=\"1\" />", "👕": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\" />", "👟": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "⌚": "<path d=\"M12 10v2.2l1.6 1\" /> <path d=\"m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05\" /> <path d=\"m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" />", "🥉": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\" /> <path d=\"M11 12 5.12 2.2\" /> <path d=\"m13 12 5.88-9.8\" /> <path d=\"M8 7h8\" /> <circle cx=\"12\" cy=\"17\" r=\"5\" /> <path d=\"M12 18v-2h-.5\" />", "🥈": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\" /> <path d=\"M11 12 5.12 2.2\" /> <path d=\"m13 12 5.88-9.8\" /> <path d=\"M8 7h8\" /> <circle cx=\"12\" cy=\"17\" r=\"5\" /> <path d=\"M12 18v-2h-.5\" />", "🥇": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\" /> <path d=\"M11 12 5.12 2.2\" /> <path d=\"m13 12 5.88-9.8\" /> <path d=\"M8 7h8\" /> <circle cx=\"12\" cy=\"17\" r=\"5\" /> <path d=\"M12 18v-2h-.5\" />", "🏅": "<path d=\"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15\" /> <path d=\"M11 12 5.12 2.2\" /> <path d=\"m13 12 5.88-9.8\" /> <path d=\"M8 7h8\" /> <circle cx=\"12\" cy=\"17\" r=\"5\" /> <path d=\"M12 18v-2h-.5\" />", "💎": "<path d=\"M10.5 3 8 9l4 13 4-13-2.5-6\" /> <path d=\"M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z\" /> <path d=\"M2 9h20\" />", "🎉": "<path d=\"M10 2.015a3 3 0 0 1 .836 3.216\" /> <path d=\"M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2\" /> <path d=\"M15 2h.01\" /> <path d=\"M21 16h.01\" /> <path d=\"M22 11.764a3 3 0 0 0-4.246.247\" /> <path d=\"M22 7h.01\" /> <path d=\"M3.828 15.828 8.13 20.13\" /> <path d=\"m5.46 11.462 7.001 7\" /> <path d=\"M6 3h.01\" /> <path d=\"M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z\" />", "🚫": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M4.929 4.929 19.07 19.071\" />", "🧼": "<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05\" /> <path d=\"M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\" />", "🍾": "<path d=\"M8 2h8\" /> <path d=\"M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2\" /> <path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\" />", "🧠": "<path d=\"M12 18V5\" /> <path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\" /> <path d=\"M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294\" /> <path d=\"M17.996 5.125a4 4 0 0 1 2.526 5.77\" /> <path d=\"M18 18a4 4 0 0 0 2-7.465\" /> <path d=\"M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517\" /> <path d=\"M6 18a4 4 0 0 1-2-7.465\" /> <path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\" />", "👥": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "📐": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />", "🔢": "<line x1=\"4\" x2=\"20\" y1=\"9\" y2=\"9\" /> <line x1=\"4\" x2=\"20\" y1=\"15\" y2=\"15\" /> <line x1=\"10\" x2=\"8\" y1=\"3\" y2=\"21\" /> <line x1=\"16\" x2=\"14\" y1=\"3\" y2=\"21\" />", "📦": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <path d=\"m7.5 4.27 9 5.15\" />", "🤝": "<path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /> <path d=\"m21 3 1 11h-2\" /> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /> <path d=\"M3 4h8\" />", "⏱": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />", "🌐": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" />", "🔗": "<path d=\"m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13\" /> <path d=\"m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11\" /> <path d=\"m9 15 6-6\" />", "🌑": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "☝": "<path d=\"M22 14a8 8 0 0 1-8 8\" /> <path d=\"M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2\" /> <path d=\"M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1\" /> <path d=\"M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10\" /> <path d=\"M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "🌫": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 17H7\" /> <path d=\"M17 21H9\" />", "🎮": "<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\" /> <line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\" /> <line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\" /> <line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\" /> <path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5\" />", "✨": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "⛱": "<path d=\"M12 13v7a2 2 0 0 0 4 0\" /> <path d=\"M12 2v2\" /> <path d=\"M20.992 13a1 1 0 0 0 .97-1.274 10.284 10.284 0 0 0-19.923 0A1 1 0 0 0 3 13z\" />", "⚖": "<path d=\"M12 3v18\" /> <path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\" /> <path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\" /> <path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\" /> <path d=\"M7 21h10\" />", "👶": "<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\" /> <path d=\"M15 12h.01\" /> <path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\" /> <path d=\"M9 12h.01\" />", "🏋": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /> <path d=\"m2.5 21.5 1.4-1.4\" /> <path d=\"m20.1 3.9 1.4-1.4\" /> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /> <path d=\"m9.6 14.4 4.8-4.8\" />", "🐾": "<circle cx=\"11\" cy=\"4\" r=\"2\" /> <circle cx=\"18\" cy=\"8\" r=\"2\" /> <circle cx=\"20\" cy=\"16\" r=\"2\" /> <path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z\" />", "🟠": "<circle cx=\"12\" cy=\"12\" r=\"10\" />", "❌": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m15 9-6 6\" /> <path d=\"m9 9 6 6\" />", "👀": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "🚶": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "📡": "<path d=\"M18 12a6 6 0 0 0-6-6\" /> <path d=\"M2.824 10.459a8 8 0 0 0 10.717 10.717c.558-.276.623-1.012.183-1.452l-9.448-9.448c-.44-.44-1.176-.375-1.452.183\" /> <path d=\"M22 12A10 10 0 0 0 12 2\" /> <path d=\"m9 15 4-4\" />", "🤔": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "📅": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" />", "📶": "<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />", "🏃": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "⌛": "<path d=\"M5 22h14\" /> <path d=\"M5 2h14\" /> <path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /> <path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />", "✖": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "ⓘ": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "🎙": "<path d=\"M12 19v3\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />", "🔊": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />", "🍎": "<path d=\"M12 6.528V3a1 1 0 0 1 1-1\" /> <path d=\"M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21\" />", "💻": "<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /> <path d=\"M20.054 15.987H3.946\" />", "⬇": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />", "⬆": "<path d=\"M12 2v13\" /> <path d=\"m16 6-4-4-4 4\" /> <path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" />", "➕": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "🔑": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "🔄": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "🛰": "<path d=\"m13.5 6.5-3.148-3.148a1.205 1.205 0 0 0-1.704 0L6.352 5.648a1.205 1.205 0 0 0 0 1.704L9.5 10.5\" /> <path d=\"M16.5 7.5 19 5\" /> <path d=\"m17.5 10.5 3.148 3.148a1.205 1.205 0 0 1 0 1.704l-2.296 2.296a1.205 1.205 0 0 1-1.704 0L13.5 14.5\" /> <path d=\"M9 21a6 6 0 0 0-6-6\" /> <path d=\"M9.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l4.296-4.296a1.205 1.205 0 0 0 0-1.704l-2.296-2.296a1.205 1.205 0 0 0-1.704 0z\" />", "🔔": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "🚪": "<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "📲": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "🏛": "<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />", "📋": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" />", "📤": "<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />", "💾": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />", "✏": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "🏃‍♂": "<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />", "🔴": "<circle cx=\"12\" cy=\"12\" r=\"10\" />", "📥": "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\" />", "💬": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />", "🧰": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\" />", "🔍": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />"};
+const ICON_CLS = {"🥉": "bronze", "🥈": "silver", "🥇": "gold", "🏅": "gold", "💎": "plat", "⭐": "star", "🚨": "danger", "🚑": "danger", "⚠": "warn", "🐢": "danger", "✅": "ok", "♻": "ok", "🟠": "warn", "🔴": "danger", "❌": "danger"};
+const ICON_RE = new RegExp("(" + Object.keys(ICON_SVG).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\uFE0F?", "g");
+const svgIcon = e => `<svg class="ic ${ICON_CLS[e] || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_SVG[e]}</svg>`;
+function iconize(root) {
+  if (!root || !root.querySelectorAll) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+    const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|INPUT|TITLE)$/.test(p.nodeName) || p.closest("svg")) return NodeFilter.FILTER_REJECT;
+    ICON_RE.lastIndex = 0; return ICON_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  for (const n of list) {
+    const span = document.createElement("span"); span.className = "ics";
+    span.innerHTML = esc(n.nodeValue).replace(ICON_RE, (m, e) => svgIcon(e.replace(/\uFE0F/g, "")));
+    n.parentNode.replaceChild(span, n);
+  }
+  root.querySelectorAll("select option").forEach(o => { ICON_RE.lastIndex = 0; o.textContent = o.textContent.replace(ICON_RE, "").trim(); });
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1) iconize(n); else if (n.nodeType === 3 && n.parentNode) iconize(n.parentNode); } })
+  .observe(document.body, { childList: true, subtree: true });
+
+function toast(t, ms = 2800) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+
+// ---------- language: English / العربية ----------
+let LANG = store.get("smb_lang") || (/^ar/i.test(navigator.language || "") ? "ar" : "en");
+const L = (en, ar) => LANG === "ar" ? ar : en;
+function applyLang() {
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  $("#langBtn").textContent = LANG === "ar" ? "EN" : "ع";
+  $("#hdrName").textContent = L("Save My Beach", "أنقذ شاطئي");
+  $("#hdrSub").textContent = "";
+  document.title = L("Save My Beach", "أنقذ شاطئي");
+}
+function toggleLang() {
+  LANG = LANG === "ar" ? "en" : "ar"; store.set("smb_lang", LANG); applyLang(); userTabs();
+  if (current) showAnalysisAgain(); else if (U.collect && U.tab === "home") showCollect(); else userGo(U.tab);
+}
+
+const LABELS_HUMAN = { trapped_animal: ["animal in trouble", "حيوان في خطر"], oil_tar: ["oil or tar", "زيت أو قطران"], plastic_waste: ["plastic or litter", "بلاستيك أو نفايات"], clean_beach: ["clean beach", "شاطئ نظيف"],
+  other: ["something else on the beach", "شيء آخر على الشاطئ"], not_beach: ["not a beach", "ليس شاطئاً"], hazardous_waste: ["dangerous waste", "نفايات خطرة"], heavy_litter: ["a lot of litter", "نفايات كثيرة"] };
+const labelTxt = k => { const x = LABELS_HUMAN[k]; return x ? L(x[0], x[1]) : k; };
+const CAT_TITLE = { trapped_animal: ["Animal in trouble", "حيوان في خطر"], oil_tar: ["Oil or tar", "زيت أو قطران"], large_debris: ["A lot of waste or dangerous waste", "نفايات كثيرة أو خطرة"],
+  small_litter: ["Small litter", "نفايات صغيرة"], fine: ["Looks fine", "يبدو نظيفاً"], unclear: ["Not sure what this is", "غير واضح"], notbeach: ["Not a beach photo", "ليست صورة شاطئ"] };
+const CAT_ICON = { trapped_animal: "🐢", oil_tar: "🛢️", large_debris: "🗑️", small_litter: "🥤", fine: "✅", unclear: "🔎", notbeach: "🏙️" };
+const catTitle = (cat, fallback) => LANG === "ar" ? (CAT_TITLE[cat] || [, fallback || ""])[1] : (fallback || (CAT_TITLE[cat] || [""])[0]);
+const SEV_WORD = [["", ""], ["None", "لا يوجد"], ["Minor", "بسيط"], ["Moderate", "متوسط"], ["Serious", "خطير"], ["Critical", "حرج"]];
+const sevWord = n => L(...(SEV_WORD[n] || SEV_WORD[1]));
+
+const ERR = {
+  photo: ["That photo could not be read. Try again.", "تعذّرت قراءة الصورة. حاول مرة أخرى."],
+  reused: ["This photo was already used.", "هذه الصورة استُخدمت من قبل."],
+  location: ["Finding your position… try again in a few seconds.", "جارٍ تحديد موقعك… حاول بعد ثوانٍ."],
+  locdenied: ["Location is off, so we can't send help to the right place.", "الموقع غير مفعّل، لذلك لا نستطيع إرسال المساعدة للمكان الصحيح."],
+  limit: ["Lots of photos today. Thank you! Try tomorrow.", "صور كثيرة اليوم. شكراً لك! حاول غداً."],
+  gpsweak: ["GPS is weak. Move to open sky.", "إشارة الموقع ضعيفة. انتقل إلى مكان مكشوف."],
+  oldphoto: ["Take a new photo at the bin, not one from the gallery.", "التقط صورة جديدة عند الحاوية، وليس من المعرض."],
+  binlimit: ["You used this bin many times today. Try another bin.", "استخدمت هذه الحاوية كثيراً اليوم. جرّب حاوية أخرى."],
+  farbin: ["Not at a bin yet. Walk a little closer.", "لست عند الحاوية بعد. اقترب قليلاً."],
+  late: ["Time is up: a clean-up must be finished within 30 minutes. Start a new one.", "انتهى الوقت: يجب إنهاء التنظيف خلال 30 دقيقة. ابدأ تنظيفاً جديداً."],
+  done: ["Already finished.", "تم بالفعل."], nocollect: ["Clean-up not found.", "لم يتم العثور على التنظيف."],
+  points: ["Not enough points yet.", "النقاط غير كافية بعد."], level: ["Unlocks at a higher level. Keep cleaning!", "يُفتح في مستوى أعلى. واصل التنظيف!"],
+  auth: ["Please open the app again.", "افتح التطبيق مرة أخرى."],
+  uname: ["Username: 3–20 letters, numbers, _ or . (no spaces).", "اسم المستخدم: 3–20 حرفاً أو رقماً أو _ أو . بدون مسافات."], upass: ["Password must be at least 6 letters.", "كلمة المرور 6 أحرف على الأقل."],
+  taken: ["That username is taken. Try another.", "اسم المستخدم مستخدم. جرّب اسماً آخر."], hasacc: ["This phone already has an account.", "هذا الهاتف لديه حساب بالفعل."],
+  login: ["Wrong username or password.", "اسم المستخدم أو كلمة المرور غير صحيحة."], locked: ["Too many tries. Wait 15 minutes.", "محاولات كثيرة. انتظر 15 دقيقة."],
+  toofar: ["This shop is too far to deliver to you. Choose pick-up.", "هذا المتجر بعيد عن التوصيل إليك. اختر الاستلام."], nodelivery: ["This shop doesn't deliver. Choose pick-up.", "هذا المتجر لا يوصّل. اختر الاستلام."],
+  toolate: ["The shop has already accepted it.", "المتجر قبل الطلب بالفعل."], noorder: ["Order not found.", "الطلب غير موجود."], noorderhere: ["This shop doesn't take orders yet.", "هذا المتجر لا يستقبل طلبات بعد."],
+  demouser: ["The demo account can only order from “Demo Beach Café”. Create your own account for real shops.", "الحساب التجريبي يطلب فقط من «Demo Beach Café». أنشئ حسابك للمتاجر الحقيقية."],
+  demo: ["Demo photo: take a new camera photo to clean up and earn points.", "صورة تجريبية: التقط صورة جديدة بالكاميرا للتنظيف وكسب النقاط."],
+  demooffline: ["Gallery demo photos need internet.", "صور المعرض التجريبية تحتاج إلى إنترنت."],
+  badqr: ["That QR code doesn’t match a registered bin. Ask the beach team.", "رمز QR لا يطابق حاوية مسجلة. اسأل فريق الشاطئ."], oldqr: ["The QR scan is too old. Scan the bin again.", "مسح الرمز قديم. امسح الحاوية مرة أخرى."],
+  notsure: ["Only clear, high alerts go to a guard. Take a clearer photo.", "فقط التنبيهات الواضحة والخطيرة تُرسل للحارس. التقط صورة أوضح."],
+  origin: ["This app address is not allowed by the server.", "عنوان التطبيق غير مسموح به في الخادم."], noanalysis: ["This check was cancelled. Take the photo again.", "أُلغي هذا الفحص. التقط الصورة مرة أخرى."],
+  old: ["This check is too old. Take the photo again.", "هذا الفحص قديم. التقط الصورة مرة أخرى."], setup: ["The server is not set up yet.", "الخادم غير جاهز بعد."],
+  network: ["No connection. Try again.", "لا يوجد اتصال. حاول مرة أخرى."], big: ["Photo too large.", "الصورة كبيرة جداً."], server: ["Server problem. Try again.", "مشكلة في الخادم. حاول مرة أخرى."] };
+const errText = e => ERR[e] ? L(ERR[e][0], ERR[e][1]) : L("Something went wrong", "حدث خطأ") + " (" + e + ")";
+
+const aiChoice = () => "groq";       // online: the Groq vision AI checks every photo; offline: our trained model on the phone
+async function api(action, data = {}, token) {
+  let r;
+  try {
+    r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ action, ai: aiChoice(), lang: LANG, ...data }) });
+  } catch { throw new Error("network"); }
+  let j; try { j = await r.json(); } catch { throw new Error("server"); }
+  if (!j.ok) throw new Error(j.error || "server");
+  return j;
+}
+
+// ---------- browsers: Safari, Chrome and others all work ----------
+// Any normal browser (Safari, Chrome, Edge, Firefox, Samsung…) can share the location.
+// Only the small browsers inside apps (Instagram, TikTok, Snapchat, Facebook…) sometimes can't:
+// then we offer "Open in Safari" (iPhone) or "Open in Chrome".
+const UA = navigator.userAgent;
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_SAFARI = IS_IOS && /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|YaBrowser|Brave/.test(UA);
+const IS_CHROME_IOS = /CriOS/.test(UA);
+const IN_APP = location.hostname !== "appassets.androidplatform.net" && (/FBAN|FBAV|FB_IAB|Instagram|Snapchat|musical_ly|TikTok|Bytedance|Line\/|Telegram|WhatsApp|LinkedInApp|Twitter/i.test(UA)
+  || (IS_IOS && !navigator.standalone && !/Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS/.test(UA))   // iPhone app browser (no "Safari" in its name)
+  || (/Android/.test(UA) && /; wv\)/.test(UA)));                        // Android app browser (not our own Android app)
+const SHOW_SAFARI = IS_IOS && !IS_SAFARI && !navigator.standalone;       // Apple user not in Safari -> "Open in Safari" button
+function openSafari() { location.href = "x-safari-" + location.href; }   // iPhone (iOS 17+)
+function openChrome() {
+  const here = location.href;
+  if (IS_IOS) location.href = here.replace(/^https:/, "googlechromes:").replace(/^http:/, "googlechrome:");
+  else location.href = "intent://" + here.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(here) + ";end";
+}
+const openButtons = (big) => `${IS_IOS ? `<button class="btn ${big ? "coral" : "ghost"}" onclick="openSafari()">🧭 ${L("Open in Safari", "افتح في Safari")}</button>` : ""}
+  ${!IS_CHROME_IOS ? `<button class="btn ${big && !IS_IOS ? "coral" : "ghost"}" onclick="openChrome()">🌐 ${L("Open in Chrome", "افتح في Chrome")}</button>` : ""}`;
+function showOpenBrowser(why) {
+  if (document.getElementById("locask")) return;
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox"><div class="big">📍</div><h2>${L("Open in your browser", "افتح في المتصفح")}</h2>
+    <p>${why || L("This app's built-in browser can't share your location. Open Save My Beach in Safari or Chrome.", "متصفح هذا التطبيق لا يشارك موقعك. افتح أنقذ شاطئي في Safari أو Chrome.")}</p>
+    ${openButtons(true)}
+    <button class="btn ghost" onclick="copyLink(this)">🔗 ${L("Copy link", "نسخ الرابط")}</button>
+    <button class="btn ghost" onclick="document.getElementById('locask').remove()">${L("Not now", "ليس الآن")}</button></div>`;
+  document.body.appendChild(d);
+}
+async function copyLink(btn) { try { await navigator.clipboard.writeText(location.href); btn.textContent = "✓ " + L("Link copied", "تم نسخ الرابط"); } catch { btn.textContent = location.href; } }
+
+// ---------- location ----------
+let lastLoc = null, locState = "unknown";
+function getLocation(timeout = 12000) {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error("location"));
+    navigator.geolocation.getCurrentPosition(p => { lastLoc = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; locState = "granted"; locBanner(); refreshBins(lastLoc); res(lastLoc); },
+      err => { if (err && err.code === 1) { locState = "denied"; locBanner(); } if (lastLoc && Date.now() - lastLoc.t < 10 * 60000) res(lastLoc); else rej(new Error(err && err.code === 1 ? "locdenied" : "location")); },
+      { enableHighAccuracy: true, timeout, maximumAge: 15000 });
+  });
+}
+// iPhone: the first time, offer "Open in Safari" (app browsers and some iPhone browsers block the location)
+const IOS_ASK = () => SHOW_SAFARI && store.get("smb_ios_ok") !== "1";
+function iosSafariFirst() {
+  return new Promise(done => {
+    const d = document.createElement("div"); d.id = "locask";
+    d.innerHTML = `<div class="locbox"><div class="big">📱</div><h2>${L("Using an iPhone?", "تستخدم آيفون؟")}</h2>
+      <p>${L("Please open this page in Safari. Safari can share your location in one tap, so the guard knows where to go.", "افتح هذه الصفحة في Safari. يشارك Safari موقعك بلمسة واحدة حتى يعرف الحارس أين يذهب.")}</p>
+      <button class="btn coral" onclick="openSafari()">🧭 ${L("Open in Safari", "افتح في Safari")}</button>
+      <button class="btn ghost" onclick="copyLink(this)">🔗 ${L("Copy link (paste it in Safari)", "انسخ الرابط (الصقه في Safari)")}</button>
+      <button class="btn ghost" id="iosok">${L("Continue here", "تابع هنا")}</button></div>`;
+    document.body.appendChild(d);
+    d.querySelector("#iosok").onclick = () => { store.set("smb_ios_ok", "1"); d.remove(); done(); };
+  });
+}
+async function askLocationAtStart() {
+  if (IOS_ASK()) await iosSafariFirst();
+  else if (IN_APP && !IS_IOS && store.get("smb_app_ok") !== "1") {      // Instagram, WhatsApp, TikTok... on Android: open in Chrome first
+    showOpenBrowser(L("Please open this page in Chrome. Chrome can share your location in one tap, so the guard knows where to go.", "افتح هذه الصفحة في Chrome. يشارك Chrome موقعك بلمسة واحدة حتى يعرف الحارس أين يذهب."));
+    store.set("smb_app_ok", "1");
+  }
+  // every browser first tries to get the location itself (Safari, Chrome, Edge, Firefox, app browsers…)
+  if (!navigator.geolocation) { showOpenBrowser(L("This browser can't share your location.", "هذا المتصفح لا يشارك الموقع.")); return; }
+  try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" });
+    if (p.state === "denied") locState = "denied";
+    p.onchange = () => { if (p.state === "granted") { locState = "granted"; closeLocAsk(); } else if (p.state === "denied") locState = "denied"; locBanner(); }; } } catch {}
+  getLocation(30000).then(closeLocAsk).catch(e => { if (e.message === "locdenied") (IN_APP ? showOpenBrowser() : showLocAsk()); else if (IN_APP) showOpenBrowser(); });
+}
+function closeLocAsk() { const d = document.getElementById("locask"); if (d) d.remove(); locBanner(); }
+function showLocAsk() {
+  if (document.getElementById("locask") || locState === "granted") return;
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox"><div class="big">📍</div><h2>${L("Allow location", "اسمح بالموقع")}</h2>
+    <p>${L("So the beach guard knows where to go.", "حتى يعرف حارس الشاطئ أين يذهب.")}</p>
+    <button class="btn coral" id="locyes">📍 ${L("Allow location", "اسمح بالموقع")}</button>
+    <p class="muted" id="lochelp" style="font-size:13px"></p>
+    ${IN_APP || SHOW_SAFARI ? openButtons(false) : IS_IOS && !navigator.standalone ? `<p class="muted" style="font-size:13px">📱 ${L("On iPhone, location works best in Safari.", "على الآيفون يعمل الموقع أفضل في Safari.")}</p><button class="btn ghost" onclick="openSafari()">🧭 ${L("Open in Safari", "افتح في Safari")}</button>` : ""}
+    <button class="btn ghost" id="locno">${L("Not now", "ليس الآن")}</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector("#locno").onclick = () => d.remove();
+  d.querySelector("#locyes").onclick = () => {
+    d.querySelector("#locyes").textContent = "⏳";
+    getLocation(30000).then(closeLocAsk).catch(e => {
+      d.querySelector("#locyes").textContent = "📍 " + L("Try again", "حاول مرة أخرى");
+      d.querySelector("#lochelp").innerHTML = e.message === "locdenied"
+        ? L("Blocked for this site. Tap 🔒 or <b>aA</b> next to the web address → <b>Location → Allow</b>, then try again.", "الموقع محظور لهذا الموقع. اضغط 🔒 أو <b>aA</b> بجانب العنوان ← <b>الموقع ← سماح</b> ثم حاول مجدداً.")
+        : L("Still finding you. Try outside.", "ما زلنا نحدد موقعك. جرّب في الخارج.");
+    });
+  };
+}
+function locBanner() { const b = document.getElementById("locbar"); if (b) b.classList.toggle("hidden", locState !== "denied"); }
+function distM(a, b, c, d) { const R = 6371000, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function bearing(a, b, c, d) { const r = x => x * Math.PI / 180; const y = Math.sin(r(d - b)) * Math.cos(r(c)); const x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
+const COMPASS = [["north", "شمال"], ["north-east", "شمال شرق"], ["east", "شرق"], ["south-east", "جنوب شرق"], ["south", "جنوب"], ["south-west", "جنوب غرب"], ["west", "غرب"], ["north-west", "شمال غرب"]];
+const compass = deg => L(...COMPASS[Math.round(deg / 45) % 8]);
+const fmtDist = m => m == null ? "" : m < 1000 ? Math.round(m) + L(" m", " م") : (m / 1000).toFixed(1) + L(" km", " كم");
+const mapsLink = (lat, lng, walk = true) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}${walk ? "&travelmode=walking" : ""}`;
+const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? L("just now", "الآن") : s < 3600 ? L(Math.round(s / 60) + " min ago", "قبل " + Math.round(s / 60) + " د") : s < 86400 ? L(Math.round(s / 3600) + " h ago", "قبل " + Math.round(s / 3600) + " س") : new Date(t).toLocaleDateString(LANG === "ar" ? "ar-AE" : "en-GB"); };
+
+// ---------- camera -> photo for the server + fingerprint + input for the AI ----------
+function pickPhoto(gallery) {
+  return new Promise((res, rej) => {
+    const inp = $(gallery ? "#gal" : "#cam"); inp.value = "";
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return rej(new Error("cancel")); res(f); };
+    inp.click();
+  });
+}
+// when was the photo taken? (camera date inside the JPEG) - lets the AI agent spot old gallery photos
+async function photoTime(file) {
+  try {
+    const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o < v.byteLength - 4) {
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949;
+        const u16 = x => v.getUint16(t + x, le), u32 = x => v.getUint32(t + x, le);
+        const ifd = (start, tag) => { const n = u16(start); for (let i = 0; i < n; i++) { const e = start + 2 + i * 12; if (u16(e) === tag) return e; } return null; };
+        const read = e => { if (e == null) return null; const off = u32(e + 8); let str = ""; for (let i = 0; i < 19; i++) str += String.fromCharCode(v.getUint8(t + off + i)); return str; };
+        const ex = ifd(u32(4), 0x8769);
+        const d = (ex != null && read(ifd(u32(ex + 8), 0x9003))) || read(ifd(u32(4), 0x0132));
+        const g = d && d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+        return g ? new Date(+g[1], g[2] - 1, +g[3], +g[4], +g[5], +g[6]).getTime() : null;
+      }
+      if ((m & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch {}
+  return null;
+}
+function fileToImage(file) {
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("photo")); im.src = url; });
+}
+function prepare(im) {
+  const W = im.naturalWidth, H = im.naturalHeight;
+  const k = Math.min(1, 720 / Math.max(W, H)), c = document.createElement("canvas");
+  c.width = Math.round(W * k); c.height = Math.round(H * k);
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+  let q = 0.72, data = c.toDataURL("image/jpeg", q);
+  while (data.length > 250000 && q > 0.35) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }
+  const s = Math.min(W, H), m = document.createElement("canvas"); m.width = m.height = 224;
+  m.getContext("2d").drawImage(im, (W - s) / 2, (H - s) / 2, s, s, 0, 0, 224, 224);
+  const h = document.createElement("canvas"); h.width = 9; h.height = 8; const hc = h.getContext("2d");
+  hc.drawImage(im, 0, 0, 9, 8); const px = hc.getImageData(0, 0, 9, 8).data; let bits = "";
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const i = (y * 9 + x) * 4, j = i + 4; bits += (px[i] + px[i + 1] + px[i + 2]) > (px[j] + px[j + 1] + px[j + 2]) ? "1" : "0"; }
+  let hash = ""; for (let i = 0; i < 64; i += 4) hash += parseInt(bits.slice(i, i + 4), 2).toString(16);
+  return { data, model: m, hash };
+}
+
+// ---------- the trained model, running on the phone ----------
+let modelP = null, labels = null, modelMeta = null;
+function loadTf() { return window.tf ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "tf.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function getModel() {
+  if (!modelP) modelP = (async () => {
+    await loadTf();
+    const meta = await (await fetch("model/metadata.json")).json(); labels = meta.labels; modelMeta = meta;
+    const m = await tf.loadLayersModel("model/model.json");
+    tf.tidy(() => m.predict(tf.zeros([1, 224, 224, 3])));
+    return m;
+  })().catch(e => { modelP = null; throw e; });
+  return modelP;
+}
+let featM = null;
+async function phoneFeatures(canvas) {
+  try {
+    const m = await getModel();
+    if (!featM) { const L2 = m.layers[2]; featM = tf.model({ inputs: m.inputs, outputs: L2.inboundNodes.length > 1 ? L2.getOutputAt(L2.inboundNodes.length - 1) : L2.output }); }
+    return tf.tidy(() => { let f = featM.predict(tf.browser.fromPixels(canvas).toFloat().expandDims(0)); if (f.shape.length === 4) f = f.mean([1, 2]); return Array.from(f.dataSync(), v => Math.round(v * 1000) / 1000); });
+  } catch (e) { console.log("features", e); return null; }
+}
+function photoQuality(canvas) {
+  const W = 96, c = document.createElement("canvas"); c.width = c.height = W;
+  const g = c.getContext("2d"); g.drawImage(canvas, 0, 0, W, W);
+  const d = g.getImageData(0, 0, W, W).data, Lm = new Float32Array(W * W);
+  let sum = 0; for (let i = 0; i < W * W; i++) { Lm[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; sum += Lm[i]; }
+  const mean = sum / (W * W); let v = 0; for (let i = 0; i < W * W; i++) v += (Lm[i] - mean) ** 2; const std = Math.sqrt(v / (W * W));
+  let lap = 0, n = 0;
+  for (let y = 1; y < W - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, q = 4 * Lm[i] - Lm[i - 1] - Lm[i + 1] - Lm[i - W] - Lm[i + W]; lap += q * q; n++; }
+  lap /= n;
+  if (mean < 30) return { ok: false, icon: "🌑", why: L("Too dark. Use daylight or flash.", "مظلمة جداً. استخدم ضوء النهار أو الفلاش.") };
+  if (mean > 240) return { ok: false, icon: "☀️", why: L("Too bright. Don't point at the sun.", "ساطعة جداً. لا توجّه الكاميرا نحو الشمس.") };
+  if (std < 6 && lap < 40) return { ok: false, icon: "☝️", why: L("Almost blank. Finger on the lens?", "الصورة فارغة تقريباً. هل إصبعك على العدسة؟") };
+  if (lap < 30) return { ok: false, icon: "🌫️", why: L("Blurry. Hold the phone still.", "ضبابية. ثبّت الهاتف.") };
+  return { ok: true };
+}
+function beachScore(emb) {
+  const C = modelMeta && modelMeta.centroids; if (!emb || !C) return null;
+  let n = 0; for (const v of emb) n += v * v; n = Math.sqrt(n) || 1;
+  let best = -1; for (const c of C) { let d = 0; for (let i = 0; i < c.length; i++) d += emb[i] * c[i]; best = Math.max(best, d / n); }
+  return Math.round(best * 1000) / 1000;
+}
+function similarity(a, b) {
+  if (!a || !b || a.length !== b.length) return null;
+  let d = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; }
+  return x && y ? Math.round(d / Math.sqrt(x * y) * 100) / 100 : null;
+}
+async function phoneCheck(canvas) {
+  try {
+    const m = await getModel();
+    const p = tf.tidy(() => m.predict(tf.browser.fromPixels(canvas).toFloat().expandDims(0)).dataSync());
+    let best = 0; for (let i = 1; i < p.length; i++) if (p[i] > p[best]) best = i;
+    return { label: labels[best], conf: Math.round(p[best] * 100) / 100 };
+  } catch (e) { console.log("phone model", e); return { label: "", conf: 0 }; }
+}
+
+// =====================================================================
+// BEACHGOER
+// =====================================================================
+let U = { token: store.get("smb_u"), home: null, tab: "home", collect: null };
+try { U.collect = JSON.parse(store.get("smb_collect") || "null"); } catch {}
+async function userToken() {
+  if (U.token) return U.token;
+  const r = await api("u.start"); U.token = r.token; store.set("smb_u", r.token); return U.token;
+}
+async function loadHome() {
+  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + (U.home.earned != null ? U.home.earned : U.home.points); if (U.home.demoUser || /^demo$/i.test(U.home.account || "")) { store.set("smb_acc", null); store.set("smb_u", null); store.set("smb_collect", null); U.token = null; U.home = null; U.collect = null; $("#hdrPill").textContent = "⭐ 0"; showGate(); return; }
+    if (U.home.account) store.set("smb_acc", U.home.account); homeRewards(); }
+  catch (e) { if (e.message === "auth") { store.set("smb_u", null); U.token = null; } }
+}
+function userTabs() {
+  if (!store.get("smb_acc")) { $("#tabs").innerHTML = ""; return; }      // not signed in yet: no tabs
+  const t = [["home", "🏖️", L("Home", "الرئيسية")], ["mine", "⭐", L("My points", "نقاطي")]];
+  $("#tabs").innerHTML = t.map(([k, i, n]) => `<button class="${U.tab === k ? "on" : ""}" onclick="userGo('${k}')"><span>${i}</span>${n}</button>`).join("");
+}
+function userGo(tab) { if (!store.get("smb_acc")) return showGate(); if (tab === "rewards") tab = "mine"; U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else showMine(); window.scrollTo(0, 0); }
+
+const EAD_PHONE = "800555";
+const ALDHAFRA_BEACHES = [
+  { name: ["Al Mirfa Beach", "شاطئ المرفأ"], lat: 24.1016, lng: 53.4839 },
+  { name: ["Al Dhannah Beach", "شاطئ الظنة"], lat: 24.1677, lng: 52.6386 },
+  { name: ["Al Sila' Waterfront", "واجهة السلع البحرية"], lat: 24.0782, lng: 51.7856 },
+  { name: ["Delma Island Beach", "شاطئ جزيرة دلما"], lat: 24.4885, lng: 52.2951 },
+];
+const COAST_PHOTOS = {           // real photos of the Al Dhafra coast (Wikimedia Commons, free licences) - swap in your own any time
+  hero: "images/hero.jpg",                       // small local photo: loads fast
+  dhow: "https://commons.wikimedia.org/wiki/Special:FilePath/Dalma-dhow.png?width=1200",
+};
+const PHOTO_CREDITS = [["Dalma beach sunset", "https://commons.wikimedia.org/wiki/File:Dalma_beach_sunset.png"], ["Dalma dhow", "https://commons.wikimedia.org/wiki/File:Dalma-dhow.png"]];
+function showHome() {
+  const q = queue.get().length;
+  main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
+    <h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
+    <p>${L("1. Take a photo of the trash  2. Put it in a bin  3. Earn points for discounts", "1. صوّر النفايات  2. ضعها في الحاوية  3. اكسب نقاطاً للخصومات")}</p>
+    <button class="btn camera" onclick="startPhoto()">📷 ${L("Take a photo", "التقط صورة")}</button>
+  </section>
+  ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : IS_IOS && !navigator.standalone && locState !== "granted" ? `<div class="openbar"><button class="btn ghost" onclick="openSafari()">📱 ${L("iPhone? Open in Safari", "آيفون؟ افتح في Safari")}</button></div>` : ""}
+  <div id="locbar" class="card hidden" style="border-inline-start:4px solid var(--red);cursor:pointer" onclick="showLocAsk()"><b>📍 ${L("Tap to allow location", "اضغط للسماح بالموقع")}</b></div>
+  ${!navigator.onLine ? `<div class="card" style="border-inline-start:4px solid var(--amber)"><b>📴 ${L("Offline: photos are still checked on your phone", "بدون إنترنت: يتم فحص الصور على هاتفك")}</b></div>` : ""}
+  ${q ? `<div class="card" style="border-inline-start:4px solid var(--teal)"><b>📨 ${q} ${L("saved, sending when online", "محفوظ، يُرسل عند الاتصال")}</b></div>` : ""}
+  <div class="how">
+    <div class="danger"><b>🚨 ${L("Dangerous", "خطير")}</b><span>${L("Endangered marine life, oil, nets or drums go straight to the beach guard.", "الكائنات البحرية المهددة والزيت والشباك والبراميل تُرسل مباشرة إلى حارس الشاطئ.")}</span></div>
+    <div class="small"><b>♻️ ${L("Small litter", "نفايات صغيرة")}</b><span>${L("Pick it up, drop it in a bin and earn points for shop discounts.", "التقطها وضعها في الحاوية واكسب نقاطاً لخصومات المتاجر.")}</span></div>
+  </div>
+  <div class="card" id="homeRewards" onclick="userGo('mine')" style="cursor:pointer"></div>
+  <div class="quick">
+    <a href="tel:${EAD_PHONE}"><span>📞</span>EAD 800 555</a>
+    <a href="tel:999"><span>🚑</span>${L("Emergency 999", "الطوارئ 999")}</a>
+    <button onclick="userGo('mine')"><span>⭐</span>${L("My points", "نقاطي")}</button>
+  </div>
+  <p class="foot">🔒 ${L("No name needed. Guards never see who reported.", "لا حاجة لاسمك. الحراس لا يرون من أرسل البلاغ.")}</p>`;
+  locBanner(); homeRewards();
+}
+// points card on Home: ring + medal + next voucher
+const CATS = { all: ["✨", "All", "الكل"], food: ["🍔", "Food", "طعام"], drinks: ["🥤", "Drinks", "مشروبات"], beach_gear: ["🏖️", "Beach", "الشاطئ"], rentals: ["⛱️", "Rentals", "إيجار"], clothes: ["👕", "Clothes", "ملابس"], shoes: ["👟", "Shoes", "أحذية"], watches: ["⌚", "Watches", "ساعات"], other: ["🎁", "Other", "أخرى"] };
+const catIcon = c => (CATS[c || "other"] || CATS.other)[0];
+const LEVEL_ICON = { bronze: "🥉", silver: "🥈", gold: "🥇", platinum: "💎" };
+const LEVEL_AR = { bronze: "برونزي", silver: "فضي", gold: "ذهبي", platinum: "بلاتيني" };
+const lvName = l => l ? L(l.name, LEVEL_AR[l.id] || l.name) : "";
+function ring(pct, big, small, size = 104) {
+  const r = 44, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 104 104" style="width:${size}px;height:${size}px"><circle cx="52" cy="52" r="${r}" fill="none" stroke="#EAF1F0" stroke-width="11"/>
+    <circle cx="52" cy="52" r="${r}" fill="none" stroke="url(#rg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/>
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6E6E"/><stop offset="1" stop-color="#5FB3A1"/></linearGradient></defs></svg>
+    <div class="in"><div><b>${big}</b><small>${small}</small></div></div></div>`;
+}
+// "You have 10 points. 10 more points to get: 50% off a drink" - one simple line everyone understands
+function nextGoal(points) {
+  const all = ((U.home && U.home.offers) || []).filter(o => o && o.cost > 0), tr = all.filter(o => o.id === "trial50" || o.trial);
+  const offers = (tr.length ? tr : all).sort((x, y) => x.cost - y.cost);
+  const goal = offers.find(o => o.cost > points), ready = offers.filter(o => o.cost <= points).pop();
+  return { goal, ready, more: goal ? goal.cost - points : 0 };
+}
+function progressLine(points, trash) {
+  const g = nextGoal(points);
+  const tr = trash ? L(`You collected <b>${trash} piece${trash > 1 ? "s" : ""} of trash</b>. `, `جمعت <b>${trash} قطعة نفايات</b>. `) : "";
+  return tr + progressCore(points, g);
+}
+function progressCore(points, g) {
+  if (g.goal) return L(`You have <b>${points} points</b>. <b>${g.more} more points</b> to get: ${esc(g.goal.title)}`, `لديك <b>${points} نقطة</b>. تحتاج <b>${g.more} نقطة</b> أخرى للحصول على: ${esc(g.goal.title)}`);
+  if (g.ready) return L(`You have <b>${points} points</b>. You can get a discount now!`, `لديك <b>${points} نقطة</b>. يمكنك الحصول على خصم الآن!`);
+  return L(`You have <b>${points} points</b>. Keep cleaning to unlock discounts.`, `لديك <b>${points} نقطة</b>. استمر بالتنظيف لفتح الخصومات.`);
+}
+function homeRewards() {
+  const el = document.getElementById("homeRewards"); if (!el) return;
+  el.innerHTML = pointsBox(U.home, true);
+}
+// ONE simple points box: points collected, trash collected, bar to 50, what is left
+function drinkGoal(H) { const o = ((H && H.offers) || []).find(x => x.id === "trial50" || x.trial); return o ? o.cost : 50; }
+function pointsBox(H, small) {
+  const goal = drinkGoal(H), pts = (H && (H.earned != null ? H.earned : H.points)) || 0, trash = (H && H.trash) || 0, left = Math.max(0, goal - pts), pct = Math.min(100, Math.round(pts / goal * 100));
+  const code = H && (H.codes || []).find(c => /poster/i.test(c.shop || "") || /50%/.test(c.title || ""));
+  const done = left === 0 || code;
+  return `<div style="text-align:center">
+    <div style="font-size:${small ? 40 : 56}px;font-weight:800;color:var(--teal);line-height:1">⭐ ${pts}</div>
+    <div style="font-size:17px;font-weight:700;margin-top:4px">${L("points collected", "نقطة جمعتها")}</div>
+    ${trash ? `<div class="muted" style="margin-top:2px">🗑️ ${L(`${trash} piece${trash > 1 ? "s" : ""} of trash collected`, `${trash} قطعة نفايات جمعتها`)}</div>` : ""}
+    <div style="background:#EAF1F0;border-radius:99px;height:16px;margin:14px 0 8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#1E6E6E,#5FB3A1);border-radius:99px"></div></div>
+    <div style="font-size:15px" class="muted">${Math.min(pts, goal)} / ${goal} ${L("points", "نقطة")} 🥤</div>
+    ${done ? `<p style="font-size:19px;line-height:1.45;margin:12px 0 0">🎉 <b>${L("You reached " + goal + " points!", "وصلت إلى " + goal + " نقطة!")}</b><br>${L("Go back to the shop where you saw the poster and enjoy your drink at <b>50% off</b>.", "ارجع إلى المحل الذي رأيت فيه الملصق واستمتع بمشروبك بخصم <b>50%</b>.")}</p>`
+      : `<p style="font-size:19px;line-height:1.45;margin:12px 0 0"><b>${L(`${left} more points`, `${left} نقطة متبقية`)}</b> ${L("to get your drink at 50% off 🥤", "لتحصل على مشروبك بخصم 50% 🥤")}</p>`}
+  </div>`;
+}
+
+function showRetake(q, photo) {
+  main.innerHTML = `<div class="card hero"><div class="big">${q.icon || "📷"}</div><h2>${L("Let's try again", "لنحاول مرة أخرى")}</h2><p><b>${esc(q.why)}</b></p>
+    ${photo ? `<img class="photo" src="${photo}" alt="" style="max-height:200px">` : ""}
+    <div class="tips" style="text-align:start"><div class="tip"><i>📏</i>${L("1–3 m away", "من 1 إلى 3 أمتار")}</div><div class="tip"><i>🏖️</i>${L("Show sand or sea", "أظهر الرمل أو البحر")}</div><div class="tip"><i>☀️</i>${L("Daylight, hold still", "ضوء النهار، وثبّت الهاتف")}</div></div>
+    <button class="btn coral" onclick="startPhoto()">📷 ${L("New photo", "صورة جديدة")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button></div>`;
+}
+let busy = false, demoPhoto = false;
+async function startPhoto(gallery) {
+  if (busy) return;
+  let file; try { file = await pickPhoto(!!gallery); } catch { return; }
+  demoPhoto = !!gallery;
+  busy = true;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>${L("Checking…", "جارٍ الفحص…")}</h2>
+    <div class="flow"><div class="on" id="s1"><span>🤖</span>${L("AI", "الذكاء")}</div><em>›</em><div id="s2"><span>📍</span>${L("Location", "الموقع")}</div><em>›</em><div id="s3"><span>⚖️</span>${L("Danger", "الخطورة")}</div></div></div>`;
+  try {
+    const im = await fileToImage(file);
+    const p = prepare(im), takenAt = await photoTime(file);
+    const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation().catch(e => (e.message === "locdenied" ? "denied" : null))]);
+    phone.emb = await phoneFeatures(p.model);
+    const q = photoQuality(p.model);
+    if (!q.ok) { busy = false; return showRetake(q, p.data); }
+    const bs = beachScore(phone.emb);
+    phone.beach = bs; phone.ood = bs != null && modelMeta.oodThreshold != null && bs < modelMeta.oodThreshold;
+    if (loc === "denied") throw new Error("locdenied");
+    $("#s1").className = "ok"; $("#s2").className = loc ? "ok" : ""; $("#s3").className = "on";
+    const item = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ood: phone.ood, beach: phone.beach, takenAt, ...(loc || {}), time: Date.now(), ...(demoPhoto ? { demo: true } : {}) };
+    if (!navigator.onLine) { if (demoPhoto) throw new Error("demooffline"); return showOffline(item, phone); }
+    if (!loc) throw new Error("location");
+    let r;
+    try { r = await api("analyze", item, await userToken()); }
+    catch (e) { if (e.message === "network") return showOffline(item, phone); throw e; }
+    showAnalysis(r, p.data, phone);
+  } catch (e) {
+    if (e.message === "locdenied") { showHome(); IN_APP ? showOpenBrowser() : showLocAsk(); return; }
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>${L("Not sent", "لم يُرسل")}</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">${L("Try again", "حاول مرة أخرى")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button></div>`;
+  } finally { busy = false; }
+}
+
+// =====================================================================
+// SAFETY ADVICE (works online and offline)
+// =====================================================================
+const SAFETY = {
+  trapped_animal: [["📏", "Stay 5 m away. Keep people and pets back.", "ابقَ على بعد 5 أمتار وأبعد الناس والحيوانات الأليفة."], ["✋", "Don't pull it or cut nets yourself.", "لا تسحبه ولا تقطع الشباك بنفسك."], ["🚫", "Don't feed it or pour water on its head.", "لا تطعمه ولا تسكب الماء على رأسه."], ["📞", `Call EAD ${EAD_PHONE} if no guard comes.`, `اتصل بهيئة البيئة ${EAD_PHONE} إذا لم يأتِ حارس.`]],
+  oil_tar: [["🧤", "Don't touch it with bare hands.", "لا تلمسه بيديك."], ["👶", "Keep children and pets away.", "أبعد الأطفال والحيوانات الأليفة."], ["🚫", "Don't clean or bury it.", "لا تنظّفه ولا تدفنه."], ["🧼", "On skin? Wipe, then soap and water.", "على الجلد؟ امسحه ثم اغسله بالماء والصابون."]],
+  large_debris: [["🛟", "A job for the beach team.", "هذه مهمة فريق الشاطئ."], ["🏋️", "Don't lift heavy, sharp or rusty items.", "لا ترفع الأشياء الثقيلة أو الحادة أو الصدئة."], ["🕸️", "Keep away from ropes and nets.", "ابتعد عن الحبال والشباك."], ["🛢️", "Never open drums or unknown bottles.", "لا تفتح البراميل أو العبوات المجهولة."]],
+  small_litter: [["🧤", "Gloves or a bag over your hand.", "قفازات أو كيس على يدك."], ["🍾", "Only light items: bottles, cans, wrappers.", "الأشياء الخفيفة فقط: زجاجات، علب، أغلفة."], ["⚠️", "Leave glass and needles. Report them.", "اترك الزجاج والإبر وأبلغ عنها."], ["🧼", "Wash your hands after.", "اغسل يديك بعد ذلك."]],
+  unclear: [["✋", "Not sure what it is? Don't touch it.", "لست متأكداً؟ لا تلمسه."], ["📷", "Take a closer photo in daylight.", "التقط صورة أقرب في ضوء النهار."]],
+  fine: [], notbeach: [],
+};
+const PICKUP = [["🧤", "Gloves, or a bag inside out over your hand", "قفازات، أو كيس مقلوب على يدك"], ["🍾", "Hold bottles by the bottom, pour out liquid", "أمسك الزجاجة من أسفلها وأفرغ السائل"], ["🛍️", "Everything in one bag", "كل شيء في كيس واحد"], ["⚠️", "No glass, needles, nets or heavy items", "لا زجاج ولا إبر ولا شباك ولا أشياء ثقيلة"]];
+const tipsBox = (list, title) => list && list.length ? `<div style="margin-top:12px"><b style="font-size:15px">${title}</b><div class="tips">${list.map(([i, en, ar]) => `<div class="tip"><i>${i}</i><span>${esc(L(en, ar))}</span></div>`).join("")}</div></div>` : "";
+const pickupBox = () => tipsBox(PICKUP, "✋ " + L("How to pick it up", "كيف تلتقطه"));
+const safetyBox = cat => tipsBox(SAFETY[cat], "🧤 " + L("Stay safe", "ابقَ آمناً"));
+const callBtns = () => `<div class="row"><a class="btn ghost" href="tel:${EAD_PHONE}">📞 EAD</a><a class="btn ghost" href="tel:999">🚑 999</a></div>`;
+
+// =====================================================================
+// OFFLINE - our trained model on the phone decides; alerts are saved and sent later
+// =====================================================================
+const LOCAL_CAT = { trapped_animal: "trapped_animal", oil_tar: "oil_tar", plastic_waste: "small_litter", clean_beach: "fine", other: "unclear", not_beach: "notbeach", hazardous_waste: "large_debris", heavy_litter: "large_debris" };
+function localDecide(phone) {
+  let cat = phone.ood ? "notbeach" : phone.label && phone.conf >= 0.6 ? (LOCAL_CAT[phone.label] || "unclear") : "unclear";
+  const sev = { trapped_animal: phone.conf >= 0.85 ? 5 : 4, oil_tar: phone.conf >= 0.85 ? 5 : 4, large_debris: 4, small_litter: 2, fine: 1, unclear: 2, notbeach: 1 }[cat];
+  const route = cat === "notbeach" ? "notbeach" : cat === "fine" ? "fine" : cat === "small_litter" ? "collect" : cat === "unclear" ? "review" : "urgent";
+  return { cat, sev, route };
+}
+const binCache = { get() { try { return JSON.parse(store.get("smb_bins") || "null"); } catch { return null; } }, set(v) { store.set("smb_bins", JSON.stringify(v)); } };
+async function refreshBins(loc) {
+  const c = binCache.get();
+  if (!loc || !navigator.onLine) return;
+  if (c && Date.now() - c.at < 6 * 3600e3 && distM(c.lat, c.lng, loc.lat, loc.lng) < 5000) return;
+  try { const r = await api("u.bins", { lat: loc.lat, lng: loc.lng }, await userToken()); binCache.set({ bins: r.bins, at: Date.now(), lat: loc.lat, lng: loc.lng }); } catch {}
+}
+function nearestBins(loc, n = 3) {
+  const c = binCache.get(); if (!c || !loc) return [];
+  return c.bins.map(b => ({ ...b, dist: Math.round(distM(loc.lat, loc.lng, b.lat, b.lng)) })).sort((a, b) => a.dist - b.dist).slice(0, n);
+}
+const queue = { get() { try { return JSON.parse(store.get("smb_queue") || "[]"); } catch { return []; } }, set(q) { store.set("smb_queue", JSON.stringify(q.slice(-5))); } };
+// the trained model's own result: hidden until the person taps "Details"
+const modelDetails = phone => false && phone && phone.label ? `<details class="info"><summary>ⓘ ${L("Details", "التفاصيل")}</summary><p class="muted" style="margin:8px 0 0">🧠 ${L("Our trained model", "نموذجنا المدرّب")}: ${esc(labelTxt(phone.label))} (${Math.round((phone.conf || 0) * 100)}%)</p></details>` : "";
+let offItem = null;
+function showOffline(item, phone) {
+  const d = localDecide(phone); offItem = { ...item, emb: phone.emb || null };
+  const head = `<div class="card"><span class="badge b-review">📴 ${L("OFFLINE CHECK", "فحص بدون إنترنت")}</span><h2 style="margin-top:10px">${CAT_ICON[d.cat] || ""} ${esc(catTitle(d.cat))}</h2>
+    ${d.route !== "notbeach" && d.route !== "fine" ? sevMeter(d.sev) : ""}<img class="photo" src="${item.photo}" alt="">`;
+  const tail = modelDetails(phone) + `</div>`;
+  if (d.route === "urgent") {
+    main.innerHTML = head + `<div class="next">🚨 <b>${L("Needs a beach guard.", "يحتاج إلى حارس شاطئ.")}</b> ${L("Sent automatically when you're online.", "يُرسل تلقائياً عند الاتصال.")}</div>${safetyBox(d.cat)}
+      ${item.lat == null ? `<p class="muted">📍 ${L("No GPS yet. Stay here and try again.", "لا يوجد موقع بعد. ابقَ هنا وحاول مجدداً.")}</p>` : ""}
+      <button class="btn red" onclick="queueOffline()" ${item.lat == null ? "disabled" : ""}>📨 ${L("Save & send later", "احفظ وأرسل لاحقاً")}</button>${callBtns()}<button class="btn ghost" onclick="showHome()">${L("Cancel", "إلغاء")}</button>` + tail;
+  } else if (d.route === "collect") {
+    const nb = nearestBins(item.lat != null ? item : lastLoc, 1)[0];
+    if (nb && item.lat != null) {
+      main.innerHTML = head + `<div class="next">♻️ <b>${L("Safe to pick up.", "آمن للالتقاط.")}</b> ${L("Points are added when you're online.", "تُضاف النقاط عند الاتصال.")}</div>${pickupBox()}
+        <button class="btn teal" onclick="startOfflineCollect()">♻️ ${L("Start clean-up", "ابدأ التنظيف")}</button><button class="btn ghost" onclick="showHome()">${L("Cancel", "إلغاء")}</button>` + tail;
+      return;
+    }
+    main.innerHTML = head + `<div class="next">♻️ <b>${L("Safe to pick up.", "آمن للالتقاط.")}</b> ${L("Put it in the nearest bin.", "ضعه في أقرب حاوية.")}</div>${pickupBox()}
+      ${nb ? `<a class="btn coral" href="${mapsLink(nb.lat, nb.lng)}" target="_blank" rel="noopener">🧭 ${L("Nearest bin", "أقرب حاوية")} · ${fmtDist(nb.dist)}</a>` : ""}
+      <button class="btn" onclick="showHome()">OK</button>` + tail;
+  } else if (d.route === "notbeach") {
+    main.innerHTML = head + `<div class="next">🏖️ ${L("Take the photo on the beach, with sand or sea in it.", "التقط الصورة على الشاطئ مع ظهور الرمل أو البحر.")}</div>
+      <button class="btn coral" onclick="startPhoto()">📷 ${L("New photo", "صورة جديدة")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button>` + tail;
+  } else if (d.route === "fine") {
+    main.innerHTML = head + `<p>✅ ${L("Nothing harmful. Thank you!", "لا يوجد شيء ضار. شكراً لك!")}</p><button class="btn" onclick="showHome()">${L("Done", "تم")}</button>` + tail;
+  } else {
+    main.innerHTML = head + `<div class="next">🔎 ${L("Not sure. If it could be dangerous, call EAD.", "غير متأكد. إذا كان خطيراً اتصل بهيئة البيئة.")}</div>${safetyBox("unclear")}
+      <button class="btn coral" onclick="startPhoto()">📷 ${L("Clearer photo", "صورة أوضح")}</button>${callBtns()}<button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button>` + tail;
+  }
+}
+function startOfflineCollect() {
+  const it = offItem; if (!it) return;
+  const until = it.time + 30 * 60e3;              // 30 minutes to pick up and drop it in a bin
+  U.collect = { id: "off_" + it.time, offline: true, pickup: it, bins: nearestBins(it, 3), points: 0, count: 0, start: it.time, until, photo: it.photo, emb: it.emb || null };
+  store.set("smb_collect", JSON.stringify(U.collect)); offItem = null; showCollect();
+}
+function queueOffline() {
+  if (!offItem) return; const q = queue.get(); q.push(offItem); queue.set(q); offItem = null;
+  main.innerHTML = `<div class="card hero"><div class="big">📨</div><h2>${L("Saved on your phone", "تم الحفظ على هاتفك")}</h2><p>${L("It goes to the nearest guard when you're online.", "سيُرسل لأقرب حارس عند الاتصال.")}</p>
+    ${safetyBox(LOCAL_CAT[(q.at(-1) || {}).label] || "unclear")}${callBtns()}<button class="btn" onclick="showHome()">OK</button></div>`;
+}
+async function syncCleanup(it) {
+  let cid = it.cid;
+  if (it.type === "cleanup") {
+    const a = await api("analyze", { ...it.pickup, emb: undefined, queued: true }, await userToken());
+    if (a.route !== "collect") { if (a.analysisId) api("discard", { id: a.analysisId }, await userToken()).catch(() => {}); toast(L("Saved clean-up checked: no points this time", "تم فحص التنظيف المحفوظ: لا نقاط هذه المرة"), 4000); return; }
+    const s0 = await api("submit", { id: a.analysisId, queued: true, pickupAt: it.pickup.takenAt || it.pickup.time, lat: it.pickup.lat, lng: it.pickup.lng, acc: it.pickup.acc }, await userToken());
+    cid = s0.collectId;
+  }
+  try {
+    const r = await api("collect.finish", { cid, ...it.drop, queued: true, dropAt: it.drop.takenAt || it.drop.time }, await userToken());
+    toast(r.result === "done" ? `✓ +${r.points} ⭐` : r.result === "held" ? L("Saved clean-up: a person will check it", "التنظيف المحفوظ: سيتحقق منه شخص") : L("Saved clean-up: no points", "التنظيف المحفوظ: لا نقاط"), 4500);
+    if (r.unlocked && r.unlocked.length) setTimeout(() => toast(`🎁 ${r.unlocked[0].title} · ${r.unlocked[0].shop}`, 6000), 4600);
+  } catch (e) { if (e.message === "network") throw e; toast(errText(e.message), 4500); }
+}
+let flushing = false;
+async function flushQueue() {
+  const q = queue.get(); if (!q.length || flushing || !navigator.onLine) return;
+  flushing = true; const left = [];
+  for (const it of q) {
+    try {
+      if (it.type === "cleanup" || it.type === "drop") { await syncCleanup(it); continue; }
+      const a = await api("analyze", { ...it, queued: true }, await userToken());
+      if (["urgent", "high"].includes(a.route)) { const s = await api("submit", { id: a.analysisId, lat: it.lat, lng: it.lng, acc: it.acc }, await userToken()); toast(s.route === "rejected" ? L("A saved report was stopped by the AI", "أوقف الذكاء الاصطناعي بلاغاً محفوظاً") : "✓ " + L("Saved alert sent to a beach guard", "أُرسل التنبيه المحفوظ إلى الحارس"), 4000); }
+      else { if (a.analysisId) api("discard", { id: a.analysisId }, await userToken()).catch(() => {}); toast(L("A saved photo was checked: no guard needed", "تم فحص صورة محفوظة: لا حاجة لحارس"), 4000); }
+    } catch (e) { if (e.message === "network") left.push(it); }
+    loadHome();
+  }
+  queue.set(left); flushing = false; if (U.tab === "home" && !U.collect && !current) showHome();
+}
+addEventListener("online", () => { flushQueue(); if (U.tab === "home" && !U.collect && !current) showHome(); });
+addEventListener("offline", () => { if (U.tab === "home" && !U.collect && !current) showHome(); });
+
+// STEP 1: show the AI's analysis. Nothing has been sent yet - the person decides.
+const SEV_COLOR = ["", "#167A6B", "#9A7A06", "#B4531A", "#C8362C", "#A3221A"];
+function sevMeter(n) {
+  return `<div class="sevlbl"><span>⚠️ ${L("Danger", "الخطورة")}</span><span style="color:${SEV_COLOR[n]}">${n}/5 · ${esc(sevWord(n))}</span></div>
+    <div class="sev" role="img" aria-label="${n}/5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" + n : ""}"></i>`).join("")}</div>`;
+}
+let current = null;
+function analysisDetails(c, phone) {        // hidden for the trial: people see only what to do
+  return "";
+  const reasons = c && c.reasons && c.reasons.length ? `<ul class="reasons">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const who = c && c.ai ? `<p class="muted" style="margin:8px 0 0">🤖 ${c.ai === "groq" ? L("Checked by the vision AI", "فحص بالذكاء الاصطناعي للصور") : L("Checked by our trained model", "فحص بنموذجنا المدرّب")}</p>` : "";
+  const mine = phone && phone.label ? `<p class="muted" style="margin:4px 0 0">🧠 ${L("Our trained model", "نموذجنا المدرّب")}: ${esc(labelTxt(phone.label))} (${Math.round((phone.conf || 0) * 100)}%)</p>` : "";
+  return reasons || who || mine ? `<details class="info"><summary>ⓘ ${L("Details", "التفاصيل")}</summary>${reasons}${who}${mine}</details>` : "";
+}
+function showAnalysis(r, photo, phone) {
+  const c = r.card || {};
+  if (r.route === "notbeach") {
+    main.innerHTML = `<div class="card hero"><div class="big">🏙️</div><h2>${L("Not a beach photo", "ليست صورة شاطئ")}</h2><p>🏖️ ${L("Take it on the beach, with sand or sea in it.", "التقطها على الشاطئ مع ظهور الرمل أو البحر.")}</p>
+      <button class="btn coral" onclick="startPhoto()">📷 ${L("New photo", "صورة جديدة")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button>${analysisDetails(c, phone)}</div>`;
+    return;
+  }
+  if (r.route === "fine") {
+    main.innerHTML = `<div class="card hero"><div class="big">✅</div><h2>${L("Looks fine, thank you!", "يبدو نظيفاً، شكراً لك!")}</h2><button class="btn" onclick="showHome()">${L("Done", "تم")}</button>${analysisDetails(c, phone)}</div>`;
+    return;
+  }
+  current = { id: r.analysisId, route: r.route, card: c, photo, bins: r.bins || [], points: r.points, minutes: r.minutes, emb: phone && phone.emb, phone, demo: r.demo };
+  const chips = LANG === "ar" ? [c.nearWater && "🌊 قرب الماء", c.peopleRisk && "👥 خطر على الناس", c.area ? "📐 " + c.area + " م²" : "", c.count ? "🔢 " + c.count : ""].filter(Boolean)
+    : [c.animal && "🐾 " + c.animal + (c.alive === true ? " · alive" : ""), c.items && "📦 " + c.items, c.area ? "📐 about " + c.area + " m²" : "", c.nearWater && "🌊 near water", c.peopleRisk && "👥 risk to people", c.hazard && "⚠️ " + c.hazard].filter(Boolean);
+  const next = {
+    urgent: `🚨 <b>${L("Don't touch. Report it.", "لا تلمسه. أبلغ عنه.")}</b>`,
+    high: `🟠 <b>${L("Too big or risky. Report it.", "كبير أو خطير. أبلغ عنه.")}</b>`,
+    review: `🔎 <b>${L("The AI isn't sure. Try a clearer photo.", "الذكاء الاصطناعي غير متأكد. جرّب صورة أوضح.")}</b>`,
+    collect: `♻️ <b>${L("Safe to pick up", "آمن للالتقاط")}</b>${r.demo ? "" : ` → 🗑️ → <b>+${r.points} ⭐</b>`}`,
+  }[r.route];
+  const btn = {
+    urgent: `<button class="btn red" onclick="sendAnalysis()">🛟 ${L("Send to the beach guard", "أرسل إلى حارس الشاطئ")}</button>`,
+    high: `<button class="btn coral" onclick="sendAnalysis()">🛟 ${L("Send to the beach guard", "أرسل إلى حارس الشاطئ")}</button>`,
+    review: `<button class="btn coral" onclick="discardAnalysis();startPhoto()">📷 ${L("Clearer photo", "صورة أوضح")}</button>`,
+    collect: r.demo ? `<p class="muted">🖼️ ${L("Demo photo: no points.", "صورة تجريبية: بدون نقاط.")}</p><button class="btn teal" onclick="discardAnalysis();startPhoto()">📷 ${L("Take a real photo", "التقط صورة حقيقية")}</button>`
+      : `${!c.count ? `<label>🔢 ${L("How much trash?", "كم كمية النفايات؟")}</label><select id="ucount"><option value="2">1–2 · 5 ⭐</option><option value="5">3–5 · 10 ⭐</option><option value="10">6–10 · 20 ⭐</option><option value="20">11–20 · 35 ⭐</option></select>` : ""}
+      <button class="btn teal" onclick="sendAnalysis()">♻️ ${L("Start clean-up", "ابدأ التنظيف")}</button>`,
+  }[r.route];
+  main.innerHTML = `<div class="card">
+    ${r.demo ? `<span class="badge b-review">🖼️ DEMO</span>` : ""}
+    <h2 style="margin-top:6px">${CAT_ICON[c.category] || "🤖"} ${esc(catTitle(c.category, c.title))}</h2>
+    ${sevMeter(c.severity || 1)}
+    <img class="photo" src="${photo}" alt="">
+    ${chips.length ? `<div class="chips">${chips.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+    <div class="next">${next}</div>
+    ${r.route === "collect" ? pickupBox() : safetyBox(c.category)}
+    ${btn}
+    ${r.route === "urgent" || r.route === "high" ? callBtns() : ""}
+    <button class="btn ghost" onclick="discardAnalysis()">${L("Cancel", "إلغاء")}</button>
+    ${analysisDetails(c, phone)}
+  </div>`;
+}
+async function discardAnalysis() { const c = current; current = null; showHome(); if (c && c.id) api("discard", { id: c.id }, await userToken()).catch(() => {}); }
+async function sendAnalysis() {
+  const C = current; if (!C || busy) return;
+  const uc = $("#ucount") ? +$("#ucount").value : undefined;
+  busy = true;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>${C.route === "collect" ? "♻️" : "🛟"} ${L("Sending…", "جارٍ الإرسال…")}</h2></div>`;
+  try {
+    const loc = await getLocation(8000).catch(() => ({}));
+    const r = await api("submit", { id: C.id, userCount: uc, ...loc }, await userToken());
+    current = null;
+    if (r.route === "collect") {
+      U.collect = { id: r.collectId, bins: r.bins || [], points: r.points, count: C.card.count, items: C.card.items, start: Date.now(), until: r.until || Date.now() + 30 * 60e3, photo: C.photo, emb: C.emb || null };
+      store.set("smb_collect", JSON.stringify({ ...U.collect, photo: null }));
+      showCollect();
+    } else showSent(r, C);
+    loadHome();
+  } catch (e) {
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>${L("Not sent", "لم يُرسل")}</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="showAnalysisAgain()">${L("Back", "رجوع")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
+  } finally { busy = false; }
+}
+function showAnalysisAgain() { if (current) showAnalysis({ route: current.route, card: current.card, analysisId: current.id, bins: current.bins, points: current.points, minutes: current.minutes, demo: current.demo }, current.photo, current.phone || { emb: current.emb }); else showHome(); }
+function agentList(checks) {
+  return checks && checks.length ? `<details class="info"><summary>🤖 ${L("AI checks", "فحوصات الذكاء الاصطناعي")}</summary>${checks.map(k => `<div style="margin-top:6px">${k.ok ? "✅" : "❌"} <b>${esc(k.name)}</b><br><span class="muted">${esc(k.detail)}</span></div>`).join("")}</details>` : "";
+}
+function showSent(r, C) {
+  const c = C.card;
+  if (r.route === "rejected") {
+    main.innerHTML = `<div class="card hero"><div class="big">🤖</div><h2>${L("Not sent", "لم يُرسل")}</h2><p><b>${esc(r.reason || L("The AI could not confirm it.", "لم يتمكن الذكاء الاصطناعي من التأكد."))}</b></p>${agentList(r.checks)}<button class="btn" onclick="showHome()">OK</button></div>`;
+    return;
+  }
+  if (r.route === "merged") {
+    main.innerHTML = `<div class="card hero"><div class="big">🤝</div><h2>${L("Already reported. Thank you!", "تم الإبلاغ عنه مسبقاً. شكراً لك!")}</h2><p>👀 ${L("Added as a witness.", "أُضيف بلاغك كشاهد.")}</p>${agentList(r.checks)}<button class="btn" onclick="showHome()">OK</button></div>`;
+    return;
+  }
+  main.innerHTML = `<div class="card hero"><div class="big">${r.route === "urgent" ? "🚨" : "🛟"}</div>
+    <h2>${r.guardAlerted ? (r.route === "urgent" ? L("A guard is on the way", "الحارس في الطريق") : L("The guard has it", "وصل البلاغ للحارس")) : L("Sent to the beach team", "أُرسل إلى فريق الشاطئ")}</h2>
+    <span class="badge ${r.route === "urgent" ? "b-urgent" : "b-high"}">${CAT_ICON[c.category] || ""} ${esc(catTitle(c.category, c.title))} · ${c.severity}/5</span>
+    <img class="photo" src="${C.photo}" alt="">
+    <div class="next">📏 <b>${L("Stay at a safe distance.", "ابقَ على مسافة آمنة.")}</b> ⭐ ${L("Points when solved.", "نقاط عند الحل.")}</div>
+    ${safetyBox(c.category)}
+    ${r.route === "urgent" ? callBtns() : ""}
+    <button class="btn" onclick="showHome()">OK</button>${agentList(r.checks)}</div>`;
+}
+
+// ----- collect & earn -----
+let watchId = null, tick = null, here = null, heading = null;
+function stopWatch() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; clearInterval(tick); tick = null; }
+function showCollect() {
+  const C = U.collect; if (!C) return showHome();
+  const bin = C.bins[0];
+  main.innerHTML = `
+  <div class="card">
+    <span class="badge b-ok">♻️ ${L("CLEAN-UP", "تنظيف")}</span>
+    <h2 style="margin-top:10px">${C.count ? "🥤 × " + C.count : "🥤"} → ${C.offline ? "⭐ " + L("when online", "عند الاتصال") : "+" + C.points + " ⭐"}</h2>
+    ${C.offline ? `<p class="muted">📴 ${L("Saved on your phone", "محفوظ على هاتفك")}</p>` : ""}
+    ${C.photo ? `<img class="photo" src="${C.photo}" alt="" style="max-height:200px">` : ""}
+    <div class="flow"><div class="ok"><span>📷</span>✓</div><em>›</em><div class="on"><span>🚶</span>${L("Any bin", "أي حاوية")}</div><em>›</em><div><span>🗑️</span>${L("Photo", "صورة")}</div><em>›</em><div><span>⭐</span>${L("Points", "نقاط")}</div></div>
+    <p class="muted" style="text-align:center;margin-top:8px">🤖 ${L("Same trash", "نفس النفايات")} · ⏱ ${L("today", "اليوم")} · 📍 ${L("at a bin", "عند الحاوية")}</p>
+  </div>
+  <div class="card dark">
+    ${bin ? `<div class="bin"><div class="arrow"><svg id="arr" width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#F08A4B"/></svg></div>
+      <div><div class="dist" id="dist">${fmtDist(bin.dist)}</div><p id="dir">🗑️ ${esc(bin.name || "")}</p></div></div>
+      ${bin.photo || bin.id ? `<img id="binPic" class="photo hidden" alt="" style="max-height:180px">` : ""}
+      <a class="btn coral" id="binLink" href="${mapsLink(bin.lat, bin.lng)}" target="_blank" rel="noopener">🧭 ${L("Directions", "الاتجاهات")}</a>`
+    : `<h3>🗑️ ${L("No bin saved near here yet", "لا توجد حاوية محفوظة قريبة")}</h3>`}
+    <p class="timer" id="timer" style="margin-top:12px"></p>
+  </div>
+  <div class="card">
+    ${isDemoUser() ? `<p class="muted">🎮 ${L("Demo account: you can finish anywhere, with any photo.", "حساب تجريبي: يمكنك الإنهاء من أي مكان وبأي صورة.")}</p>` : ""}
+    <button class="btn teal" id="binBtn" onclick="finishCollect()" ${isDemoUser() ? "" : "disabled"}>📷 ${L("Photo of the trash in the bin", "صورة النفايات في الحاوية")}</button>
+    <p class="muted" id="binHint">🔒 ${L("Unlocks at a bin", "يُفتح عند الحاوية")}</p>
+    <button class="btn ghost" onclick="cancelCollect()">${L("Cancel", "إلغاء")}</button>
+  </div>`;
+  stopWatch();
+  if (bin && bin.id) userToken().then(t => api("u.binPhoto", { id: bin.id }, t)).then(r => { const im = $("#binPic"); if (r.photo && im) { im.src = r.photo; im.classList.remove("hidden"); } }).catch(() => {});
+  const until = C.until || (C.start + (C.minutes || 30) * 60000);
+  const upd = () => {
+    const left = until - Date.now();
+    const t = $("#timer"); if (!t) return stopWatch();
+    const h = Math.floor(left / 3600e3), mnt = Math.floor(left / 60000) % 60;
+    t.textContent = left > 0 ? `⏱ ${h ? h + L(" h ", " س ") : ""}${mnt}${L(" min left", " د متبقية")}` : L("Time is up (30 minutes). Start a new clean-up.", "انتهى الوقت (30 دقيقة). ابدأ تنظيفاً جديداً.");
+    if (!here) return;
+    const all = [...(C.bins || []), ...((binCache.get() || {}).bins || [])];
+    const nb = all.map(b => ({ ...b, d: distM(here.lat, here.lng, b.lat, b.lng) })).sort((x, y) => x.d - y.d)[0];
+    if (!nb) return;
+    const d = nb.d, br = bearing(here.lat, here.lng, nb.lat, nb.lng);
+    if ($("#dist")) $("#dist").textContent = fmtDist(d);
+    if ($("#dir")) $("#dir").textContent = `🧭 ${compass(br)} · 🗑️ ${nb.name || ""}`;
+    const lk = $("#binLink"); if (lk) lk.href = mapsLink(nb.lat, nb.lng);
+    const a = $("#arr"); if (a) a.style.transform = `rotate(${heading != null ? br - heading : br}deg)`;
+    const at = d <= 35 + Math.min(here.acc || 0, 40), weak = (here.acc || 0) > 60;
+    $("#binBtn").disabled = isDemoUser() ? left <= 0 : (!at || weak || left <= 0);
+    $("#binHint").textContent = weak ? `📡 ${L("Weak GPS", "إشارة ضعيفة")} (± ${Math.round(here.acc)} ${L("m", "م")})` : at ? "✅ " + L("You're at a bin!", "أنت عند الحاوية!") : "🔒 " + L("Unlocks at a bin", "يُفتح عند الحاوية");
+    if (navigator.onLine) refreshBins(here);
+  };
+  if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(p => { here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; if (p.coords.heading != null && !isNaN(p.coords.heading)) heading = p.coords.heading; upd(); }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
+  tick = setInterval(upd, 1000); upd();
+}
+
+const isDemoUser = () => !!(U.home && U.home.demoUser);
+async function finishCollect() {
+  const C = U.collect; if (!C || busy) return;
+  let file; try { file = await pickPhoto(isDemoUser()); } catch { return; }
+  busy = true; stopWatch();
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>🤖 ${L("Same trash?", "نفس النفايات؟")}</h2></div>`;
+  try {
+    const p = prepare(await fileToImage(file));
+    const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), isDemoUser() ? getLocation(5000).catch(() => ({})) : getLocation(), photoTime(file)]);
+    const sim = similarity(C.emb, await phoneFeatures(p.model));
+    const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: takenAt || Date.now(), ...loc, time: Date.now() };
+    if (C.offline || !navigator.onLine) return saveDropForLater(C, drop);
+    let r;
+    try { r = await api("collect.finish", { cid: C.id, ...drop }, await userToken()); }
+    catch (e) { if (e.message === "network") return saveDropForLater(C, drop); throw e; }
+    if (r.result === "done") {
+      const un = (r.unlocked || [])[0];
+      if (un && un.id === "trial50") { endCollect(false); loadHome(); return redeem("trial50", true, r); }
+      main.innerHTML = `${un ? `<div class="card hero" style="border:3px solid var(--coral)"><div class="big">🎁</div><h2>${L("Discount unlocked!", "تم فتح خصم!")}</h2>
+          <p>${catIcon(un.cat)} <b>${esc(un.title)}</b><br>🏪 ${esc(un.shop)}</p>
+          ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Go to the shop", "اذهب إلى المتجر")}</a>` : ""}
+          <button class="btn coral" onclick="${un.sid ? "orderSheet" : "redeem"}('${esc(un.id)}')">${un.sid ? "🛍️ " + L("Order it", "اطلبه") : "🎟️ " + L("Get my code", "احصل على الرمز")}</button></div>` : ""}
+        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have collected <b>${r.trash} piece${r.trash > 1 ? "s" : ""} of trash</b> so far.`, `جمعت حتى الآن <b>${r.trash} قطعة نفايات</b>.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to get: ${esc(nextGoal(r.total).goal.title)}`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى للحصول على: ${esc(nextGoal(r.total).goal.title)}`) : ""}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
+        ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('mine')">⭐ ${L("My points", "نقاطي")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
+    } else if (r.result === "held") {
+      main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>${L("A person will check it", "سيتحقق منه شخص")}</h2><button class="btn" onclick="showHome()">OK</button></div>`;
+    } else {
+      main.innerHTML = `<div class="card hero"><div class="big">🤔</div><h2>${L("No points this time", "لا نقاط هذه المرة")}</h2><p>${esc(r.reason || "")}</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    }
+    endCollect(false);
+    loadHome();
+  } catch (e) {
+    if (["late", "done", "nocollect"].includes(e.message)) endCollect(false);
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>${L("Not yet", "ليس بعد")}</h2><p>${esc(errText(e.message))}</p>${U.collect ? `<button class="btn coral" onclick="showCollect()">${L("Back", "رجوع")}</button>` : ""}<button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
+  } finally { busy = false; }
+}
+function saveDropForLater(C, drop) {
+  const q = queue.get();
+  q.push(C.offline ? { type: "cleanup", pickup: C.pickup, drop } : { type: "drop", cid: C.id, pickupAt: C.start, drop });
+  queue.set(q); endCollect(false); if (navigator.onLine) setTimeout(flushQueue, 800);
+  main.innerHTML = `<div class="card hero"><div class="big">📦</div><h2>${L("Saved on your phone", "تم الحفظ على هاتفك")}</h2><p>⭐ ${L("Points are added when you're online.", "تُضاف النقاط عند الاتصال.")}</p><button class="btn" onclick="showHome()">OK</button></div>`;
+  busy = false;
+}
+async function cancelCollect() { const C = U.collect; endCollect(true); if (C && !C.offline) api("collect.cancel", { cid: C.id }, await userToken()).catch(() => {}); showHome(); }
+function endCollect() { stopWatch(); U.collect = null; store.set("smb_collect", null); try { store.set("smb_qr", null); } catch {} }
+
+// ----- rewards: points -> levels -> vouchers at Al Dhafra shops -----
+let rewardCat = "all", shopMap = null, shopMarkers = {};
+function loadLeaflet() {
+  if (window.L && window.L.map) return Promise.resolve();
+  return new Promise((res, rej) => { const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "lib/leaflet.css"; document.head.appendChild(c);
+    const s = document.createElement("script"); s.src = "lib/leaflet.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+async function showRewards() {
+  main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
+  await loadHome(); const H = U.home;
+  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showRewards()">${L("Try again", "حاول مرة أخرى")}</button></div>`; return; }
+  const levels = H.levels || [{ id: "bronze", name: "Bronze", min: 0 }], earned = H.earned || H.points || 0;
+  const lv = H.level || levels[0], next = levels.find(l => l.min > earned);
+  const lvOk = o => { const need = levels.find(l => l.id === (o.level || "bronze")) || levels[0]; return earned >= need.min; };
+  const goal = H.offers.filter(o => lvOk(o) && o.cost > H.points).sort((a, b) => a.cost - b.cost)[0];
+  const steps = H.pointSteps || [];
+  main.innerHTML = `${ordersCard(H)}
+  <div class="card"><div class="pcard" style="cursor:default">${ring(goal ? H.points / goal.cost * 100 : 100, H.points, "⭐ " + L("points", "نقطة"), 116)}
+    <div class="pinfo"><span class="medal">${LEVEL_ICON[lv.id] || ""} ${esc(lvName(lv))}</span>
+      ${goal ? `<div class="goal"><div class="gic">${catIcon(goal.cat)}</div><div><b>${esc(goal.title)}</b><small>🏪 ${esc(goal.shop)} · ${goal.cost - H.points} ⭐</small></div></div>` : ""}</div></div>
+    <div class="lvls">${levels.map(l => `<div class="${l.id === lv.id ? "on" : earned >= l.min ? "got" : ""}"><span>${LEVEL_ICON[l.id] || "🏅"}</span>${l.min}</div>`).join("")}</div>
+    ${next ? `<div class="bar"><i style="width:${Math.round((earned - lv.min) / (next.min - lv.min) * 100)}%"></i></div>` : ""}
+  </div>
+  <div class="card"><h3>🎁 ${L("Vouchers", "القسائم")}</h3>
+    <div class="subtabs" id="catBar" style="margin-top:8px">${Object.entries(CATS).map(([k, [i, en, ar]]) => `<button data-cat="${k}" class="${rewardCat === k ? "on" : ""}" onclick="setCat('${k}')">${i} ${L(en, ar)}</button>`).join("")}</div>
+    <div id="vlist"></div>
+  </div>
+  ${H.codes.length ? `<div class="card"><h3>🎟️ ${L("My codes", "رموزي")}</h3>${H.codes.map(c => `<div class="list-item"><b>${esc(c.title)}</b> · 🏪 ${esc(c.shop)}<div class="code">${esc(c.code)}</div><span class="muted">📅 ${new Date(c.until).toLocaleDateString(LANG === "ar" ? "ar-AE" : "en-GB")}</span></div>`).join("")}</div>` : ""}
+  ${earnCard(H)}
+  ${H.history.length ? `<div class="card"><h3>🕒 ${L("History", "السجل")}</h3>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:end;color:${h.pts < 0 ? "var(--body)" : "var(--teal)"}">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</div>` : ""}`;
+  const bar = $("#catBar"); if (bar) bar.scrollLeft = catScroll;          // keep the category bar where it was
+  drawVouchers();
+  clearTimeout(orderPoll); if ((H.orders || []).some(o => ORDER_OPEN.includes(o.status))) orderPoll = setTimeout(() => { if (U.tab === "rewards" && !document.getElementById("locask")) showRewards(); }, 15000);
+}
+
+// ----- "How to earn": clear, tappable ways to earn points -----
+const EARN_WAYS = [
+  { ic: "🥤", ex: ["A bottle or a can", "زجاجة أو علبة"] },
+  { ic: "🥤🥫", ex: ["A few cups, cans or wrappers", "بعض الأكواب أو العلب أو الأغلفة"] },
+  { ic: "🛍️", ex: ["A small bag of litter", "كيس صغير من النفايات"] },
+  { ic: "🛍️🛍️", ex: ["A full bag of litter", "كيس ممتلئ بالنفايات"] },
+  { ic: "🗑️", ex: ["Two or more full bags", "كيسان ممتلئان أو أكثر"] },
+];
+function earnWays(H) {
+  const steps = (H && H.pointSteps) || [[2, 5], [5, 10], [10, 20], [20, 35], [40, 60]];
+  return steps.slice(0, 5).map(([m, p], i, arr) => ({ ...EARN_WAYS[i], from: i === 0 ? 1 : arr[i - 1][0] + 1, to: m, pts: p }));
+}
+function earnCard(H) {
+  const cheap = (H.offers || []).slice().sort((a, b) => a.cost - b.cost)[0];
+  return `<div class="card earnbox"><h3>⭐ ${L("How to earn points", "كيف تكسب النقاط")}</h3>
+    <p>${L("Pick up litter, throw it in any bin and take a photo there. The points add up, and you swap them for discounts at nearby shops.", "التقط النفايات وارمها في أي حاوية والتقط صورة هناك. تتجمع النقاط وتستبدلها بخصومات في متاجر الظفرة.")}
+    ${cheap ? `<br><b>${L(`For example: ${cheap.cost} points = ${esc(cheap.title)} at ${esc(cheap.shop)}.`, `مثال: ${cheap.cost} نقطة = ${esc(cheap.title)} في ${esc(cheap.shop)}.`)}</b>` : ""}</p>
+    <div class="earn2">${earnWays(H).map((w, i) => `<button onclick="showEarn(${i})"><span class="ei">${w.ic}</span><b>+${w.pts} ${L("points", "نقطة")}</b>
+      <span class="en">${w.to ? `${w.from}–${w.to}` : `${w.from}+`} ${L("items", "قطع")}</span><small>${L(w.ex[0], w.ex[1])} ${L("in the bin", "في الحاوية")}</small></button>`).join("")}
+      <button onclick="showEarn('animal')" class="animal"><span class="ei">🐢</span><b>+50 ${L("points", "نقطة")}</b><span class="en">${L("Animal saved", "إنقاذ حيوان")}</span><small>${L("Report it, the guard rescues it", "أبلغ عنه والحارس ينقذه")}</small></button></div>
+    <p class="muted" style="margin-top:10px">👆 ${L("Tap a box to see how.", "اضغط على أي مربع لترى الطريقة.")}</p></div>`;
+}
+function showEarn(i) {
+  const H = U.home || {}, cheap = (H.offers || []).slice().sort((a, b) => a.cost - b.cost)[0];
+  let title, steps;
+  if (i === "animal") {
+    title = `🌊 +50 ${L("points: endangered marine life", "نقطة: كائنات بحرية مهددة")}`;
+    steps = [["📷", L("Take a photo of the endangered marine animal in trouble. Don't touch it.", "التقط صورة للكائن البحري المهدد الذي في خطر. لا تلمسه.")],
+             ["🛟", L("Tap “Send to the beach guard”. The guard gets the photo and the place.", "اضغط «أرسل إلى حارس الشاطئ». يصل للحارس الصورة والمكان.")],
+             ["📏", L("Stay 5 m away and keep people back.", "ابقَ على بعد 5 أمتار وأبعد الناس.")],
+             ["⭐", L("When the guard rescues it, +50 points are added for you.", "عندما ينقذه الحارس تُضاف لك 50 نقطة.")]];
+  } else {
+    const w = earnWays(H)[i];
+    title = `+${w.pts} ${L("points", "نقطة")} · ${w.to ? `${w.from}–${w.to}` : `${w.from}+`} ${L("items", "قطع")}`;
+    steps = [["📷", L(`Take a photo of the litter: ${w.ex[0].toLowerCase()}.`, `التقط صورة للنفايات: ${w.ex[1]}.`)],
+             ["🧤", L("If the AI says it's safe, pick it up with gloves or a bag over your hand.", "إذا قال الذكاء الاصطناعي إنها آمنة، التقطها بقفازات أو بكيس على يدك.")],
+             ["🗑️", L("Walk to any bin (the app shows the nearest one) and throw it in.", "امشِ إلى أي حاوية (التطبيق يريك الأقرب) وارمها فيها.")],
+             ["📷", L("Take a photo at the bin. The AI checks it's the same trash, and the points are added.", "التقط صورة عند الحاوية. يتحقق الذكاء الاصطناعي أنها نفس النفايات وتُضاف النقاط.")]];
+  }
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox" style="text-align:start"><h2 style="margin:0 0 10px">${title}</h2>
+    <ol class="howsteps">${steps.map(([ic, t]) => `<li><span class="si">${ic}</span><span>${t}</span></li>`).join("")}</ol>
+    ${cheap ? `<p class="next">🎁 ${L(`Points add up: ${cheap.cost} points = ${esc(cheap.title)} at ${esc(cheap.shop)}.`, `النقاط تتجمع: ${cheap.cost} نقطة = ${esc(cheap.title)} في ${esc(cheap.shop)}.`)}</p>` : ""}
+    <p class="muted" style="font-size:13px">${L("Same day only, up to 150 points a day.", "في نفس اليوم فقط، وحتى 150 نقطة يومياً.")}</p>
+    <button class="btn coral" onclick="document.getElementById('locask').remove();userGo('home');startPhoto()">📷 ${L("Start now: take a photo", "ابدأ الآن: التقط صورة")}</button>
+    <button class="btn ghost" onclick="document.getElementById('locask').remove()">${L("Close", "إغلاق")}</button></div>`;
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  document.body.appendChild(d);
+}
+
+// ----- vouchers: one vertical card each, with the shop's links and a small map -----
+let catScroll = 0, vMaps = [];
+function setCat(k) {                         // change category without redrawing the page: the bar stays where you scrolled it
+  rewardCat = k; const bar = $("#catBar"); catScroll = bar ? bar.scrollLeft : 0;
+  document.querySelectorAll("#catBar button").forEach(b => b.classList.toggle("on", b.dataset.cat === k));
+  drawVouchers();
+}
+function drawVouchers() {
+  const box = $("#vlist"), H = U.home; if (!box || !H) return;
+  const levels = H.levels || [{ id: "bronze", name: "Bronze", min: 0 }], earned = H.earned || H.points || 0;
+  const lvOk = o => { const need = levels.find(l => l.id === (o.level || "bronze")) || levels[0]; return earned >= need.min; };
+  const dOf = o => lastLoc && o.lat != null ? distM(lastLoc.lat, lastLoc.lng, o.lat, o.lng) : null;
+  const list = H.offers.filter(o => rewardCat === "all" || (o.cat || "other") === rewardCat)
+    .sort((a, b) => (dOf(a) ?? 1e9) - (dOf(b) ?? 1e9) || a.cost - b.cost);          // nearest shops first
+  vMaps.forEach(m => { try { m.remove(); } catch {} }); vMaps = [];
+  box.innerHTML = list.length ? list.map(o => {
+    const ok = lvOk(o), can = ok && H.points >= o.cost, d = dOf(o);
+    const waText = encodeURIComponent(L(`Hi! I'd like to order: ${o.title} (Save My Beach)`, `مرحباً! أريد أن أطلب: ${o.title} (أنقذ شاطئي)`));
+    return `<div class="vcard">
+      <div class="vtitle"><span class="vic">${catIcon(o.cat)}</span><b>${esc(o.title)}</b></div>
+      <div class="vline">🏪 ${esc(o.shop)}</div>
+      ${d != null ? `<div class="vline">📍 ${d < 1500 ? L("At this beach", "على هذا الشاطئ") : fmtDist(d) + " " + L("away", "منك")}</div>` : ""}
+      <div class="vline">⭐ ${L("Points needed", "النقاط المطلوبة")}: <b>${o.cost}</b>${o.level && o.level !== "bronze" ? ` · ${LEVEL_ICON[o.level] || ""}` : ""}</div>
+      <div class="vline">🎒 ${L("Points you have", "نقاطك")}: <b>${H.points}</b>${!ok ? " · 🔒 " + L("higher level needed", "يحتاج مستوى أعلى") : !can ? ` · ${o.cost - H.points} ${L("more to go", "متبقية")}` : " · ✅"}</div>
+      ${o.wa ? `<a class="vlink" href="https://wa.me/${esc(o.wa)}?text=${waText}" target="_blank" rel="noopener">💬 ${L("Order on WhatsApp", "اطلب عبر واتساب")}</a>` : ""}
+      ${o.web ? `<a class="vlink" href="${esc(o.web)}" target="_blank" rel="noopener">🌐 ${L("Website", "الموقع الإلكتروني")}</a>` : ""}
+      ${o.lat != null ? `<div class="vmap" data-lat="${o.lat}" data-lng="${o.lng}"></div><a class="vlink" href="${mapsLink(o.lat, o.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Directions", "الاتجاهات")}</a>` : ""}
+      <button class="btn ${can ? "coral" : "ghost"}" ${can ? "" : "disabled"} onclick="${o.sid ? "orderSheet" : "redeem"}('${esc(o.id)}')">${can ? (o.sid ? "🛍️ " + L("Order with points", "اطلب بالنقاط") : "🎟️ " + L("Get my code", "احصل على الرمز")) : "🔒 " + L("Not enough points yet", "لا تكفي النقاط بعد")}</button>
+    </div>`; }).join("") : `<p class="muted">🏪 ${L("No vouchers here yet.", "لا توجد قسائم هنا بعد.")}</p>`;
+  drawVoucherMaps();
+}
+async function drawVoucherMaps() {
+  const els = [...document.querySelectorAll("#vlist .vmap")]; if (!els.length) return;
+  try { await loadLeaflet(); } catch { els.forEach(el => el.remove()); return; }
+  const make = el => { if (el.dataset.on) return; el.dataset.on = 1;
+    const p = [+el.dataset.lat, +el.dataset.lng];
+    const m = window.L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, attributionControl: false }).setView(p, 15);
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(m);
+    window.L.circleMarker(p, { radius: 9, color: "#fff", weight: 3, fillColor: "#B8372B", fillOpacity: 1 }).addTo(m);
+    if (lastLoc) window.L.circleMarker([lastLoc.lat, lastLoc.lng], { radius: 6, color: "#fff", weight: 2, fillColor: "#1E6E6E", fillOpacity: 1 }).addTo(m);
+    vMaps.push(m); };
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { make(e.target); io.unobserve(e.target); } }), { rootMargin: "200px" }); els.forEach(el => io.observe(el)); }
+  else els.forEach(make);
+}
+async function drawShopMap(shops) {
+  const el = document.getElementById("shopmap"); if (!el || !shops.length) return;
+  try { await loadLeaflet(); } catch { el.innerHTML = "<p class='muted' style='padding:12px'>📶</p>"; return; }
+  if (shopMap) { shopMap.remove(); shopMap = null; }
+  shopMap = window.L.map(el, { preferCanvas: true });
+  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(shopMap);
+  shopMarkers = {};
+  shops.forEach(o => { shopMarkers[o.id] = window.L.circleMarker([o.lat, o.lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#F08A4B", fillOpacity: 1 }).addTo(shopMap)
+    .bindPopup(`<b>${catIcon(o.cat)} ${esc(o.shop)}</b><br>${esc(o.title)} · ⭐ ${o.cost}<br><a href="${mapsLink(o.lat, o.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Directions", "الاتجاهات")}</a>`); });
+  if (lastLoc) window.L.circleMarker([lastLoc.lat, lastLoc.lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#1C8A8A", fillOpacity: 1 }).addTo(shopMap).bindTooltip(L("You", "أنت"));
+  const pts = shops.map(o => [o.lat, o.lng]).concat(lastLoc ? [[lastLoc.lat, lastLoc.lng]] : []);
+  pts.length > 1 ? shopMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }) : shopMap.setView(pts[0], 14);
+}
+function focusShop(id) { const m = shopMarkers[id], el = document.getElementById("shopmap"); if (!m || !shopMap) return; el.scrollIntoView({ behavior: "smooth", block: "center" }); shopMap.setView(m.getLatLng(), 16); m.openPopup(); }
+
+// ----- orders: like a delivery app. Points pay the discount, the visitor pays the rest to the shop -----
+const ORDER_OPEN = ["new", "accepted", "onway", "ready"];
+const OSTAT = { new: ["⏳", "Sent to the shop", "أُرسل إلى المتجر"], accepted: ["✅", "The shop is preparing it", "المتجر يحضّره"], onway: ["🛵", "On the way to you", "في الطريق إليك"],
+  ready: ["🛍️", "Ready: go and collect it", "جاهز: اذهب واستلمه"], done: ["🎉", "Done", "تم"], rejected: ["↩️", "The shop couldn't do it: points returned", "لم يستطع المتجر: أُعيدت النقاط"], cancelled: ["↩️", "Cancelled: points returned", "أُلغي: أُعيدت النقاط"] };
+let orderPoll = 0;
+function ordersCard(H) {
+  const list = (H.orders || []).filter(o => ORDER_OPEN.includes(o.status) || Date.now() - o.time < 6 * 3600e3);
+  if (!list.length) return "";
+  return `<div class="card"><h3>🛍️ ${L("My orders", "طلباتي")}</h3>${list.map(o => { const [ic, en, ar] = OSTAT[o.status] || OSTAT.new, open = ORDER_OPEN.includes(o.status);
+    return `<div class="list-item"><b>${esc(o.title)}</b> · 🏪 ${esc(o.shop)}<br><span class="muted">${o.mode === "deliver" ? "🛵 " + L("Delivery to your spot", "توصيل إلى مكانك") : "🚶 " + L("Pick-up at the shop", "استلام من المتجر")}</span>
+      <p style="margin:6px 0"><b>${ic} ${L(en, ar)}</b></p>
+      ${open ? `<div class="code">${esc(o.code)}</div><span class="muted">${L("Show this code when you get your order, and pay the rest of the price.", "أظهر هذا الرمز عند استلام طلبك وادفع باقي السعر.")}</span>` : ""}
+      ${o.status === "new" ? `<br><button class="btn ghost small" onclick="cancelOrder('${esc(o.id)}')">✖ ${L("Cancel", "إلغاء")}</button>` : ""}</div>`; }).join("")}</div>`;
+}
+function orderSheet(id) {
+  const o = (U.home.offers || []).find(x => x.id === id); if (!o) return;
+  const far = lastLoc && o.lat != null ? distM(lastLoc.lat, lastLoc.lng, o.lat, o.lng) : null;
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox" style="text-align:start"><h2 style="margin:0 0 4px">${catIcon(o.cat)} ${esc(o.title)}</h2>
+    <p class="muted">🏪 ${esc(o.shop)}${far != null ? " · 📍 " + fmtDist(far) : ""} · ⭐ ${o.cost}</p>
+    <button class="btn teal" id="mDel" onclick="pickMode('deliver')">🛵 ${L("Deliver to my spot on the beach", "وصّل إلى مكاني على الشاطئ")}</button>
+    <button class="btn ghost" id="mPick" onclick="pickMode('pickup')">🚶 ${L("I'll pick it up at the shop", "سأستلمه من المتجر")}</button>
+    <div id="spotBox"><label for="spot">${L("Where are you? (helps the driver)", "أين أنت؟ (يساعد السائق)")}</label>
+      <input id="spot" maxlength="80" placeholder="${L("e.g. blue umbrella near the lifeguard tower", "مثال: مظلة زرقاء قرب برج المنقذ")}"></div>
+    <p class="muted" style="font-size:13px">⭐ ${L("Your points pay for the discount. You pay the rest to the shop when you get it.", "نقاطك تدفع الخصم. وتدفع الباقي للمتجر عند الاستلام.")}</p>
+    <button class="btn coral" onclick="placeOrder('${esc(o.id)}')">🛍️ ${L("Order now", "اطلب الآن")}</button>
+    <button class="btn ghost" onclick="document.getElementById('locask').remove()">${L("Close", "إغلاق")}</button></div>`;
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  document.body.appendChild(d); pickMode(far != null && far > 10000 ? "pickup" : "deliver");
+}
+let orderMode = "deliver";
+function pickMode(m) { orderMode = m; $("#mDel").className = "btn " + (m === "deliver" ? "teal" : "ghost"); $("#mPick").className = "btn " + (m === "pickup" ? "teal" : "ghost"); $("#spotBox").classList.toggle("hidden", m !== "deliver"); }
+async function placeOrder(id) {
+  let loc = {};
+  if (orderMode === "deliver") { try { const p = await getLocation(); loc = { lat: p.lat, lng: p.lng }; } catch { return toast(errText("location")); } }
+  try {
+    const r = await api("order.create", { offer: id, mode: orderMode, ...loc, spot: orderMode === "deliver" ? $("#spot").value : "" }, await userToken());
+    document.getElementById("locask")?.remove(); toast("🛍️ " + L("Order sent! Code ", "تم إرسال الطلب! الرمز ") + r.code, 5000); showRewards();
+  } catch (e) { toast(errText(e.message), 4000); }
+}
+async function cancelOrder(id) { try { await api("order.cancel", { id }, await userToken()); toast("↩️ ⭐"); showRewards(); } catch (e) { toast(errText(e.message)); } }
+async function redeem(id, auto, done) {
+  if (!auto && !confirm(L("Use your points for this discount?", "هل تريد استخدام نقاطك لهذا الخصم؟"))) return;
+  try { const r = await api("reward.redeem", { offer: id }, await userToken()); showCode(r, done); loadHome(); }
+  catch (e) { toast(errText(e.message)); if (auto) showHome(); }
+}
+function showCode(v, done) {                 // the discount code, big, and where to show it
+  const trial = /poster/i.test(v.shop || "");
+  window.scrollTo(0, 0);
+  main.innerHTML = `<div class="card hero" style="border:3px solid var(--coral)">
+    <div class="big">🎉</div>
+    ${done ? `<p style="font-size:18px;line-height:1.5;margin:0 0 6px">${done.trash ? L(`You collected <b>${done.trash} piece${done.trash > 1 ? "s" : ""} of trash</b>`, `جمعت <b>${done.trash} قطعة نفايات</b>`) + " · " : ""}<b>${done.total} ⭐</b></p>` : ""}
+    <h2>${L("Your discount is ready!", "خصمك جاهز!")}</h2>
+    <p style="font-size:20px;margin:6px 0"><b>${esc(v.title || "")}</b></p>
+    <div style="font-family:ui-monospace,Menlo,monospace;font-size:44px;font-weight:800;letter-spacing:6px;background:#fff;color:#10282E;border:2px dashed var(--coral);border-radius:16px;padding:14px 8px;margin:12px 0">${esc(v.code)}</div>
+    <p style="font-size:18px;line-height:1.5">🏪 ${trial ? L("Show this code at <b>the shop where you saw the Save My Beach poster</b>.", "أظهر هذا الرمز في <b>المحل الذي رأيت فيه ملصق أنقذ شاطئي</b>.") : L(`Show this code at <b>${esc(v.shop)}</b>.`, `أظهر هذا الرمز في <b>${esc(v.shop)}</b>.`)}</p>
+    <p class="muted">${L("Keep this screen open, or find the code later in My points.", "أبقِ هذه الشاشة مفتوحة، أو ستجد الرمز لاحقاً في نقاطي.")}</p>
+    <button class="btn" onclick="userGo('mine')">OK</button></div>`;
+}
+
+// ----- account: keeps points, vouchers and reports on any phone (no email or phone number needed) -----
+let accMode = "signup";
+function accountCard(H) {
+  if (H.account) return `<div class="card acc"><div class="accrow"><div class="avatar">${esc(H.account.slice(0, 1).toUpperCase())}</div>
+      <div style="flex:1"><b>@${esc(H.account)}</b><br><span class="muted">${H.demoUser ? L("Demo account: try everything, vouchers can't be used.", "حساب تجريبي: جرّب كل شيء، القسائم لا تُستخدم.") : L("Your points and vouchers are saved to this account.", "نقاطك وقسائمك محفوظة في هذا الحساب.")}</span></div></div>
+      <button class="btn ghost" onclick="signOut()">${L("Sign out", "تسجيل الخروج")}</button></div>`;
+  const up = accMode === "signup";
+  return `<div class="card acc"><h3>👥 ${up ? L("Save your points", "احفظ نقاطك") : L("Sign in", "تسجيل الدخول")}</h3>
+    <p>${up ? L("Create an account to keep your points and vouchers if you change phone. No email or phone number needed.", "أنشئ حساباً لتحتفظ بنقاطك وقسائمك إذا غيّرت هاتفك. لا حاجة لبريد أو رقم هاتف.") : L("Sign in to get your points back on this phone.", "سجّل الدخول لاسترجاع نقاطك على هذا الهاتف.")}</p>
+    <label for="accUser">${L("Username", "اسم المستخدم")}</label><input id="accUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${L("e.g. sara_dhafra", "مثال: sara_dhafra")}">
+    <label for="accPass">${L("Password (6+ letters)", "كلمة المرور (6 أحرف أو أكثر)")}</label><input id="accPass" type="password" autocomplete="${up ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')accGo()">
+    <p class="muted" id="accErr" style="color:var(--red)"></p>
+    <button class="btn coral" onclick="accGo()">${up ? L("Create account", "إنشاء حساب") : L("Sign in", "دخول")}</button>
+    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showMine()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button></div>`;
+}
+async function accGo() {
+  const user = $("#accUser").value.trim(), pass = $("#accPass").value, btn = $("#accBtn");
+  if (!user || !pass) { $("#accErr").textContent = L("Write a username and a password.", "اكتب اسم المستخدم وكلمة المرور."); return; }
+  if (/^demo$/i.test(user)) { $("#accErr").textContent = L("Choose another username.", "اختر اسم مستخدم آخر."); return; }
+  if (accMode === "signup") { U.token = null; store.set("smb_u", null); store.set("smb_collect", null); U.collect = null; U.home = null; }   // new account starts at 0 points
+  if (btn) btn.disabled = true;
+  try {
+    const r = accMode === "signup" ? await api("u.signup", { user, pass }, await userToken()) : await api("u.signin", { user, pass });
+    U.token = r.token; store.set("smb_u", r.token); toast("✅ " + (accMode === "signup" ? L("Account created", "تم إنشاء الحساب") : L("Signed in", "تم تسجيل الدخول")));
+    store.set("smb_acc", user.toLowerCase()); await loadHome(); userGo("home");
+  } catch (e) { if (btn) btn.disabled = false; $("#accErr").textContent = errText(e.message); }
+}
+function signOut() {
+  if (!confirm(L("Sign out on this phone? Your points stay safe in your account.", "تسجيل الخروج من هذا الهاتف؟ نقاطك تبقى محفوظة في حسابك."))) return;
+  store.set("smb_u", null); store.set("smb_acc", null); store.set("smb_collect", null); U.token = null; U.home = null; U.collect = null; $("#hdrPill").textContent = "⭐ 0"; accMode = "signin"; showGate();
+}
+async function showMine() {
+  if (!store.get("smb_acc")) return showGate();
+  main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
+  await loadHome(); const H = U.home;
+  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showMine()">${L("Try again", "حاول مرة أخرى")}</button></div>`; return; }
+  const goal = drinkGoal(H), code = (H.codes || []).find(c => /poster/i.test(c.shop || "") || /50%/.test(c.title || ""));
+  main.innerHTML = `<div class="card">${pointsBox(H, false)}
+    ${code ? `<div style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:800;letter-spacing:6px;background:#fff;color:#10282E;border:2px dashed var(--coral);border-radius:16px;padding:12px 8px;margin:14px 0 6px;text-align:center">${esc(code.code)}</div>
+      <p class="muted" style="text-align:center;margin:0">${L("Show this code at the shop.", "أظهر هذا الرمز في المحل.")}</p>`
+      : (H.points || 0) >= goal ? `<div id="autoCode"><div class="spin"></div></div>`
+      : `<button class="btn coral" style="margin-top:14px" onclick="userGo('home');startPhoto()">📷 ${L("Take a photo of trash", "صوّر النفايات")}</button>`}
+  </div>
+  <div class="card"><div class="accrow"><div class="avatar">${esc((H.account || "?").slice(0, 1).toUpperCase())}</div>
+    <div style="flex:1"><b>@${esc(H.account || store.get("smb_acc") || "")}</b></div>
+    <button class="btn ghost small" onclick="signOut()">${L("Sign out", "تسجيل الخروج")}</button></div></div>`;
+  if (!code && (H.points || 0) >= goal && !autoTried) { autoTried = true; redeem("trial50", true, { total: H.earned || H.points, trash: H.trash || 0 }); }
+}
+let autoTried = false;
+// first screen: username and password (sign up or sign in)
+function showGate() {
+  U.tab = "home"; $("#tabs").innerHTML = "";
+  const up = accMode === "signup";
+  main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
+    <h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
+    <p>${L("Collect trash, earn points, get a drink at 50% off 🥤", "اجمع النفايات واكسب النقاط واحصل على مشروب بخصم 50% 🥤")}</p></section>
+  <div class="card acc"><h3>👤 ${up ? L("Create your account", "أنشئ حسابك") : L("Sign in", "تسجيل الدخول")}</h3>
+    <p class="muted" style="margin-top:0">${L("Just a username and a password. No email or phone number.", "فقط اسم مستخدم وكلمة مرور. بدون بريد أو رقم هاتف.")}</p>
+    <label for="accUser">${L("Username", "اسم المستخدم")}</label><input id="accUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${L("e.g. sara22", "مثال: sara22")}">
+    <label for="accPass">${L("Password (6+ letters)", "كلمة المرور (6 أحرف أو أكثر)")}</label><input id="accPass" type="password" autocomplete="${up ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')accGo()">
+    <p class="muted" id="accErr" style="color:var(--red)"></p>
+    <button class="btn coral" id="accBtn" onclick="accGo()">${up ? L("Create account", "إنشاء حساب") : L("Sign in", "دخول")}</button>
+    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showGate()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button></div>`;
+}
+
+// =====================================================================
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if (/^demo$/i.test(store.get("smb_acc") || "")) { store.set("smb_acc", null); store.set("smb_u", null); store.set("smb_collect", null); U.token = null; U.collect = null; }
+if (!store.get("smb_acc")) { store.set("smb_collect", null); U.collect = null; }
+applyLang(); iconize(document.querySelector("header")); userTabs(); !store.get("smb_acc") ? (U.token ? loadHome().then(() => store.get("smb_acc") ? userGo("home") : showGate()) : showGate()) : (U.collect ? showCollect() : showHome()); if (store.get("smb_acc")) loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); (() => { const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
+  if (!slow) setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => getModel().catch(() => {})), 8000); })();
+</script>
+
+</body>
+</html>
