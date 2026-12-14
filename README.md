@@ -15,7 +15,8 @@ University of Dubai · Tatweer Hackathon
 | App | Address |
 | --- | --- |
 | Visitor app (scan the poster QR) | https://savemybeach.onrender.com |
-| Municipality dashboard (demo: `municipality-demo` / `mamzar2026`) | https://savemybeach.onrender.com/municipality.html |
+| Beach guard app (demo code: `2026`) | https://savemybeach3.onrender.com |
+| Municipality dashboard (demo: `municipality-demo` / `mamzar2026`) | https://savemybeach-municipality.onrender.com |
 
 ## What is in this repository
 
