@@ -10,6 +10,21 @@ detectors and **Groq AI** analyses every photo they send.
 
 University of Dubai · Tatweer Hackathon
 
+## The problem
+
+Visitors leave trash on beaches every day, and the sea brings in more.
+
+| Fact | Source |
+| --- | --- |
+| About **11 million tonnes** of plastic enter the world's oceans every year | [UN Environment Programme](https://www.unep.org/zh-hans/node/31201) |
+| About **6 tonnes** of waste were collected from **one Abu Dhabi beach in a single day** | [The National](https://www.thenationalnews.com/uae/environment/tonnes-of-rubbish-taken-off-beach-1.59127) |
+
+Beaches face three problems:
+
+1. **Clean-ups are rare.** Volunteers clean a few times a year, but trash arrives every day.
+2. **Alerts come late.** Guards cannot watch the whole beach, so oil spills and endangered marine animals are found too late.
+3. **No data.** Municipalities don't know how much trash each beach has or how much is collected.
+
 ## Try it live
 
 | App | Address |
