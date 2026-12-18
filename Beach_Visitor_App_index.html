@@ -730,19 +730,19 @@ function homeRewards() {
 // ONE simple points box: points collected, trash collected, bar to 50, what is left
 function drinkGoal(H) { const o = ((H && H.offers) || []).find(x => x.id === "trial50" || x.trial); return o ? o.cost : 50; }
 // the rewards visitors can reach (shown under the points bar)
-const REWARDS = [
-  { pts: 50,  icon: "🥤", en: "50% off a drink at Sea Breeze Café, at the beach entrance", ar: "خصم 50% على مشروب في مقهى نسيم البحر عند مدخل الشاطئ" },
-  { pts: 100, icon: "🍔", en: "Discount voucher code for noon Food", ar: "رمز قسيمة خصم لـ noon Food" },
-  { pts: 150, icon: "🛶", en: "Free 30-minute kayak ride at Blue Wave Water Sports", ar: "جولة كاياك مجانية لمدة 30 دقيقة في بلو ويف للرياضات المائية" },
-  { pts: 200, icon: "⛱️", en: "Free umbrella and 2 beach chairs for a day at Sunny Shade Rentals", ar: "مظلة وكرسيان مجاناً ليوم كامل في صني شيد" },
+const REWARDS = [          // only the first one can really be used today. The others are ideas: no business has agreed to them yet, so no names
+  { pts: 50,  icon: "🥤", en: "50% off a drink at the shop with the Save My Beach poster", ar: "خصم 50% على مشروب في المحل الذي يحمل ملصق أنقذ شاطئي" },
+  { pts: 100, icon: "🍔", ex: true, en: "A food voucher", ar: "قسيمة طعام" },
+  { pts: 150, icon: "🛶", ex: true, en: "A 30-minute kayak ride", ar: "جولة كاياك لمدة 30 دقيقة" },
+  { pts: 200, icon: "⛱️", ex: true, en: "An umbrella and 2 beach chairs for a day", ar: "مظلة وكرسيان ليوم كامل" },
 ];
 function rewardLadder(pts) {
-  const next = REWARDS.find(r => pts < r.pts);
+  const next = REWARDS.find(r => pts < r.pts && !r.ex);
   return `<div style="text-align:start;margin-top:16px;border-top:1px solid #E3ECEB;padding-top:12px">
     <div style="font-weight:700;margin-bottom:6px">${L("Rewards", "المكافآت")}</div>
-    ${REWARDS.map(r => { const got = pts >= r.pts, isNext = next === r; return `<div style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;margin:4px 0;${isNext ? "background:#EAF6F3;border:1px solid #9FD3C7" : ""}${got ? "opacity:.75" : ""}">
+    ${REWARDS.map(r => { const got = pts >= r.pts && !r.ex, isNext = next === r; return `<div style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;margin:4px 0;${isNext ? "background:#EAF6F3;border:1px solid #9FD3C7" : ""}${got ? "opacity:.75" : ""}">
       <span style="font-size:22px">${got ? "✅" : r.icon}</span>
-      <span style="flex:1;font-size:15px;line-height:1.35"><b>${r.pts} ${L("points", "نقطة")}</b> · ${L(r.en, r.ar)}</span>
+      <span style="flex:1;font-size:15px;line-height:1.35"><b>${r.pts} ${L("points", "نقطة")}</b> · ${L(r.en, r.ar)}${r.ex ? ` <span class="stg no">${L("Example, not available yet", "مثال، غير متاح بعد")}</span>` : ""}</span>
       ${isNext ? `<span style="font-size:13px;font-weight:700;color:var(--teal);white-space:nowrap">${L(`${r.pts - pts} to go`, `${r.pts - pts} متبقية`)}</span>` : ""}</div>`; }).join("")}
   </div>`;
 }
@@ -757,7 +757,7 @@ function pointsBox(H, small) {
     <div style="background:#EAF1F0;border-radius:99px;height:16px;margin:14px 0 8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#1E6E6E,#5FB3A1);border-radius:99px"></div></div>
     <div style="font-size:15px" class="muted">${Math.min(pts, goal)} / ${goal} ${L("points", "نقطة")} 🥤</div>
     ${done ? `<p style="font-size:19px;line-height:1.45;margin:12px 0 0">🎉 <b>${code ? L("You have a voucher ready!", "لديك قسيمة جاهزة!") : L("You have enough for a reward!", "لديك ما يكفي لمكافأة!")}</b><br>${L("Open <b>My points</b> to see it.", "افتح <b>نقاطي</b> لرؤيتها.")}</p>`
-      : `<p style="font-size:19px;line-height:1.45;margin:12px 0 0"><b>${L(`${left} more points`, `${left} نقطة متبقية`)}</b> ${L("to get your drink at 50% off at Sea Breeze Café, at the beach entrance 🥤", "لتحصل على مشروبك بخصم 50% في مقهى نسيم البحر عند مدخل الشاطئ 🥤")}</p>`}
+      : `<p style="font-size:19px;line-height:1.45;margin:12px 0 0"><b>${L(`${left} more points`, `${left} نقطة متبقية`)}</b> ${L("to get your drink at 50% off 🥤", "لتحصل على مشروبك بخصم 50% 🥤")}</p>`}
     ${rewardLadder(pts)}
   </div>`;
 }
