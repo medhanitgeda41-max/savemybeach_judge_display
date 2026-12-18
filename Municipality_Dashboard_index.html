@@ -105,7 +105,7 @@ function draw() {
       <div class="kpi"><b>${b.cleanups}</b><span>${T(`Clean-ups by visitors`, `عمليات تنظيف الزوار`)}</span></div>
       <div class="kpi"><b>${b.items}</b><span>${T(`Pieces of trash collected`, `قطع النفايات المجمعة`)}</span></div>
       <div class="kpi"><b>≈ ${b.litres} L</b><span>${T("Estimated volume", "الحجم التقديري")} (≈ ${b.kg} kg${b.bags >= 1 ? `, ≈ ${Math.round(b.bags)} ${T("bags", "أكياس")}` : ""})</span></div>
-      <div class="kpi"><b>${b.bins}</b><span>${T(`Bins on the map`, `حاويات مسجلة`)}</span></div>
+      <div class="kpi"><b>${b.bins}</b><span>${T(`Bins on the map`, `حاويات مسجلة`)}${b.binsFull ? ` (${b.binsFull} ${T("full", "ممتلئة")})` : ""}</span></div>
     </div>
     <div class="grid">
       <div class="card"><h2>${T("Where the dangers are", "مواقع الأخطار")}</h2><div id="map" role="group" aria-label="Map of high-level alerts"></div>

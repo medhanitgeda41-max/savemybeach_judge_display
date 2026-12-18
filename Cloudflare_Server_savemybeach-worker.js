@@ -442,7 +442,24 @@ function sceneCompare(a, b) {
 // ================= BINS, ZONES, BEACHES =================
 const BIN_STATES = ["ok", "full", "maintenance", "out_of_service"];
 const binOpen = x => !!x && (!x.state || x.state === "ok");                  // bins from before have no state: they are open
-const nearBins = (B, lat, lng, n = 3) => Object.entries(B || {}).filter(([, x]) => binOpen(x) && x.lat != null).map(([id, x]) => noQr({ id, name: x.name || "", lat: x.lat, lng: x.lng, photo: !!x.photo, dist: Math.round(distM(lat, lng, x.lat, x.lng)) })).sort((a, b) => a.dist - b.dist).slice(0, n);
+// ----- which bin? close AND not full -----
+// The guard sets how full each bin is (about every 2 hours). Between two checks the litter that visitors put in is added to that number.
+const BIN_CHECK_MS = 2 * 3600e3, BIN_FULL = 90, BIN_LITRES = 100, BIN_BONUS = 5, BIN_EXTRA_WALK = 300;
+function fillOf(x) {                                                          // 0-100, or null when nobody has checked it yet
+  const s = x.sensor; if (s && !s.sim && !s.invalid && s.fill != null && s.at > (x.levelAt || 0)) return Math.round(s.fill);
+  return x.level == null ? null : Math.min(100, Math.round(x.level + (x.added || 0) / (x.litres || BIN_LITRES) * 100));
+}
+// Heuristic score in metres, lower is better: the distance, plus a penalty that grows faster and faster as the bin fills up
+// (25% = +13 m, 50% = +50 m, 75% = +113 m, 90% = +162 m). Not checked, or checked more than 6 hours ago = treated as at least half full.
+const levelFresh = x => fillOf(x) != null && Date.now() - Math.max(x.levelAt || 0, (x.sensor && !x.sensor.sim && x.sensor.at) || 0) <= 6 * 3600e3;
+function binScore(x, dist) { let f = fillOf(x); if (!levelFresh(x)) f = Math.max(f ?? 0, 50); return dist + 200 * (f / 100) ** 2; }
+function rankBins(B, lat, lng, n = 3) {
+  const all = Object.entries(B || {}).filter(([, x]) => binOpen(x) && x.lat != null).map(([id, x]) => { const d = distM(lat, lng, x.lat, x.lng); return { id, x, d, f: fillOf(x), s: binScore(x, d) }; }).sort((a, b) => a.d - b.d);
+  if (!all.length) return [];
+  const room = all.filter(b => (b.f ?? 0) < BIN_FULL), pool = room.length ? room : all, close = pool.filter(b => b.d <= pool[0].d + BIN_EXTRA_WALK).sort((a, b) => a.s - b.s);   // never sent much further than the closest bin with space
+  // the bonus needs a recent check by a guard: without it nobody knows that this is the best bin
+  return [...close, ...all.filter(b => !close.includes(b))].slice(0, n).map((b, i) => ({ id: b.id, name: b.x.name || "", lat: b.x.lat, lng: b.x.lng, photo: !!b.x.photo, dist: Math.round(b.d), fill: b.f, ...(i === 0 && room.length && levelFresh(b.x) ? { best: true, bonus: BIN_BONUS } : {}) }));
+}
 const inZone = (Z, lat, lng) => lat == null ? null : Object.values(Z || {}).find(z => z && distM(lat, lng, z.lat, z.lng) <= z.r) || null;
 const binSign = async (env, id) => (await hmac(env, "bin:" + (env.NS || "") + id)).slice(0, 16);
 async function binFromQr(env, qr) {                                           // "binId.signature" from the sticker; a made-up code is refused
@@ -580,7 +597,7 @@ A["u.home"] = async (env, b, req) => {
     earned: (u && (u.earned || u.points)) || 0,
     level: levelOf((u && (u.earned || u.points)) || 0), levels: LEVELS, pointSteps: POINT_STEPS.map(([m, p]) => [m === Infinity ? null : m, p]),
     history: Object.values((u && u.history) || {}).sort((a, b) => b.time - a.time).slice(0, 15),
-    codes: codes.list, pending: held.reduce((s, c) => s + collectPoints(c.count || 1), 0), demo: !!env.NS,
+    codes: codes.list, pending: held.reduce((s, c) => s + collectPoints(c.count || 1) + (c.bonus || 0), 0), demo: !!env.NS,
     offers: Object.entries(offers || {}).filter(([, o]) => o).map(([id, o]) => ({ id, ...o, ...contact(o.sid) })),
     bins: Object.entries(bins || {}).filter(([, x]) => binOpen(x)).slice(0, 50).map(([id, x]) => noQr({ id, ...x })), binCount: Object.keys(bins || {}).length,
     reports: Object.entries(mine).map(([id, r]) => ({ id, kind: "report", level: r.level, severity: r.severity || 0, title: r.title, status: r.status, stage: stageOf(r), ref: refOf(id), time: r.time, reason: r.rejectReason || "" }))
@@ -672,7 +689,7 @@ A["analyze"] = async (env, b, req) => {
     [`photos/p_${aid}`]: P.photo, [`users/${uid}/checks/${aid}`]: { title: card.title, severity: card.severity, route: card.route, time: Date.now() } };
   if (dup) up[`reviews/${aid}`] = { type: "duplicate", uid, layer: dup.layer, score: dup.score, otherRef: dup.ref || "", otherPerson: !!dup.uid && dup.uid !== uid, route: card.route, status: "seen", time: Date.now() };
   await fbMulti(env, up);
-  const bins = card.route === "collect" && lat != null ? nearBins(await fb(env, "bins"), lat, lng) : [];
+  const bins = card.route === "collect" && lat != null ? rankBins(await fb(env, "bins"), lat, lng) : [];
   return { route: card.route, card, result, analysisId: aid, bins, points: card.route === "collect" && !demo ? collectPoints(Math.max(card.count, 1)) : 0, minutes: COLLECT_MIN, demo,
     duplicate: dup ? { decision: "suspected_duplicate", message: "This photo looks like one we already have." } : null };   // never says whose photo it was, or where
 };
@@ -697,16 +714,16 @@ A["submit"] = async (env, b, req) => {
   const photo = await fb(env, `photos/p_${aid}`), img = { sha: P.sha, fp: P.fp || { h: "", t: null } };
   const up = { [`pending/${aid}`]: null, [`photos/p_${aid}`]: null };
   if (c.route === "collect") {
-    const cid = pushKey(); let countBy = "ai";
+    const cid = pushKey(), ranked = rankBins(await fb(env, "bins"), lat, lng), best = ranked[0] && ranked[0].best ? ranked[0].id : null; let countBy = "ai";
     if (!c.count && b.userCount) { c.count = Math.max(1, Math.min(20, Math.round(num(b.userCount, 1, 20) || 1))); countBy = "person"; }
     // clean-ups done offline are sent later: the pickup time is the time the photo was taken on the phone (max 24 h ago)
     const pickupAt = b.queued && P.queued ? Math.min(Date.now(), Math.max(Date.now() - 864e5, num(b.pickupAt, 1.5e12, 4e12) || Date.now())) : Date.now();
-    up[`collects/${cid}`] = { uid, count: Math.max(c.count, 1), countBy, items: c.items, waste: c.waste_category, lat, lng, acc, time: pickupAt, status: "open", verif: "reported", hash: P.hash || "", day: day(), ...(P.dup ? { dup: P.dup, flags: ["duplicate_photo"] } : {}), ...(env.NS ? { demo: true } : {}), ...(pickupAt < Date.now() - 60e3 ? { offline: true } : {}) };
+    up[`collects/${cid}`] = { uid, count: Math.max(c.count, 1), countBy, items: c.items, waste: c.waste_category, lat, lng, acc, time: pickupAt, status: "open", verif: "reported", hash: P.hash || "", day: day(), ...(best ? { best } : {}), ...(P.dup ? { dup: P.dup, flags: ["duplicate_photo"] } : {}), ...(env.NS ? { demo: true } : {}), ...(pickupAt < Date.now() - 60e3 ? { offline: true } : {}) };
     up[`photos/c_${cid}_before`] = photo; up[`users/${uid}/cleanups/${cid}`] = Date.now();
     if (P.dup) { up[`reviews/${aid}/collect`] = cid; up[`reviews/${aid}/status`] = "open"; }
     Object.assign(up, saveFingerprint(img, uid, cid, P.hash));
     await fbMulti(env, up);
-    return { route: "collect", collectId: cid, bins: nearBins(await fb(env, "bins"), lat, lng), points: collectPoints(Math.max(c.count, 1)), minutes: COLLECT_MIN, until: collectUntil(Date.now()), pendingReview: !!P.dup };
+    return { route: "collect", collectId: cid, bins: ranked, points: collectPoints(Math.max(c.count, 1)), minutes: COLLECT_MIN, until: collectUntil(Date.now()), pendingReview: !!P.dup };
   }
   const rid = pushKey(), level = c.route;                    // urgent | high | review
   const r = { uid, category: c.category, waste: c.waste_category, risk: c.risk, rules: c.rules || [], level, severity: c.severity, reasons: c.reasons, title: c.title, summary: c.summary, bring: c.bring,
@@ -805,7 +822,9 @@ A["collect.finish"] = async (env, b, req) => {
     const reach = BIN_RADIUS_M + Math.min(acc, 40), farQr = qrBin && lat != null && bins[0][1] > 150 + Math.min(acc, 500);
     if (!DU && !manual) { if (acc > MAX_GPS_ERR && !qrBin) throw bad("gpsweak"); if (!bins.length || farQr || (!qrBin && bins[0][1] > reach)) throw bad("farbin"); }
     if (manual && (lat == null || acc > MAX_GPS_ERR || !bins.length || bins[0][1] > reach)) flags.push("location_not_verified");
+    if (!qrBin && c.best) { const i = bins.findIndex(([id, d]) => id === c.best && d <= reach); if (i > 0) bins.unshift(bins.splice(i, 1)[0]); }   // two bins side by side: GPS cannot tell them apart, so the visitor gets the benefit
     if (!bins.length) bins = [["unknown", null]];
+    const bonus = c.best && bins[0][0] === c.best && !flags.includes("location_not_verified") ? BIN_BONUS : 0;
     // travel check: nobody walks or drives faster than 130 km/h from the pickup spot to the bin
     const travel = !DU && c.lat != null && lat != null ? distM(c.lat, c.lng, lat, lng) : 0, mins = Math.max(0.5, (dropAt - c.time) / 60000), kmh = Math.round(travel / 1000 / (mins / 60));
     if (travel > 2000 && kmh > MAX_KMH) flags.push("impossible_travel");
@@ -833,21 +852,22 @@ A["collect.finish"] = async (env, b, req) => {
     if ((!m || (m.sameTrash === false && !trainedOnly(env))) && !trainedOnly(env) && beforeUrl) { const g = await vision(env, MATCH_PROMPT, [beforeUrl, P.photo]); if (g) { m = g; by = "vision-ai"; } }
     if (by === "phone-model" && aiMode(env) === "groq") m = null;
     const up = { [`photos/c_${cid}_after`]: P.photo, [bkey]: plus(1), ...saveFingerprint({ ...P, fp: null }, uid, cid, hash) };
-    const proof = { bin: bins[0][0], endTime: dropAt, flags: [...new Set(flags)], check: { binDist: bins[0][1] == null ? null : Math.round(bins[0][1]), acc: Math.round(acc), travel: Math.round(travel), kmh, sim: sim == null ? null : Math.round(sim * 100) / 100, label: str(b.label, 20), conf: num(b.conf, 0, 1) || 0, qr: !!qrBin, by, inBin: m ? !!m.inBin : null, sameTrash: m ? !!m.sameTrash : null } };
+    const proof = { bin: bins[0][0], ...(bonus ? { bonus } : {}), endTime: dropAt, flags: [...new Set(flags)], check: { binDist: bins[0][1] == null ? null : Math.round(bins[0][1]), acc: Math.round(acc), travel: Math.round(travel), kmh, sim: sim == null ? null : Math.round(sim * 100) / 100, label: str(b.label, 20), conf: num(b.conf, 0, 1) || 0, qr: !!qrBin, by, inBin: m ? !!m.inBin : null, sameTrash: m ? !!m.sameTrash : null } };
     const n = Math.max(1, Math.min(c.count || 1, Math.round(Number(m && m.countInBin)) || (c.countBy === "person" ? 2 : c.count || 1)));   // a number only the person gave is not paid in full without a check
     await fbMulti(env, up);
     if (m && (!m.inBin || !m.sameTrash) && !manual) {
       const reason = str(m.reason, 120) || (!m.inBin ? "We could not see the trash in the bin." : "This does not look like the same trash.");
       await close("rejected", "rejected", { ...proof, reason }); return { result: "rejected", decision: "insufficient_evidence", collectId: cid, canAppeal: true, reason };
     }
+    if (B0[bins[0][0]]) await fb(env, `bins/${bins[0][0]}/added`, "PUT", plus(litresOf(c.items, n)));      // this bin is now a little fuller
     if (!m || proof.flags.length || (m && (!m.inBin || !m.sameTrash))) {          // no AI answer, or something unusual -> a person checks, points wait
       await close("held", "pending", proof);
-      return { result: "held", decision: proof.flags.includes("duplicate_photo") ? "suspected_duplicate" : "pending_review", collectId: cid, why: proof.flags[0] || "no_ai_answer", points: collectPoints(n) };
+      return { result: "held", decision: proof.flags.includes("duplicate_photo") ? "suspected_duplicate" : "pending_review", collectId: cid, why: proof.flags[0] || "no_ai_answer", points: collectPoints(n) + bonus };
     }
-    const paid = await ledger(env, uid, "clean_" + cid, collectPoints(n), `Cleaned ${n} item${n > 1 ? "s" : ""}`, { cap: DU ? 0 : DAILY_POINTS_CAP, trash: n, extra: { cid },
+    const paid = await ledger(env, uid, "clean_" + cid, collectPoints(n) + bonus, `Cleaned ${n} item${n > 1 ? "s" : ""}${bonus ? ", best bin" : ""}`, { cap: DU ? 0 : DAILY_POINTS_CAP, trash: n, extra: { cid },
       also: x => { const k = Object.entries({ ...(x.recent || {}), [cid]: { t: Date.now(), ...(lat != null ? { la: +lat.toFixed(2), ln: +lng.toFixed(2) } : {}) } }).sort((p, q) => q[1].t - p[1].t).slice(0, 5); x.recent = Object.fromEntries(k); } });   // only the last five, rounded to about 1 km
     await close("done", "auto", { ...proof, points: paid.paid, count: n });
-    return { result: "done", decision: "accepted", points: paid.paid, total: paid.points, trash: paid.trash, items: n, capped: !!paid.capped, unlocked: await unlockedOffers(env, paid.points - paid.paid, paid.points), qr: !!qrBin,
+    return { result: "done", decision: "accepted", points: paid.paid, bonus, total: paid.points, trash: paid.trash, items: n, capped: !!paid.capped, unlocked: await unlockedOffers(env, paid.points - paid.paid, paid.points), qr: !!qrBin,
       verified: "automatic", note: "The photos and the place match. A photo cannot prove everything, so staff may still spot-check." };
   } catch (e) { if (!closed) await fbMulti(env, { [`collects/${cid}/status`]: "open", [`collects/${cid}/lockAt`]: null }).catch(() => {}); throw e; }
 };
@@ -1007,7 +1027,7 @@ A["m.overview"] = async (env, b, req) => {
   const now = Date.now(), dayKey = t => new Date(t + 4 * 36e5).toISOString().slice(0, 10);
   const days = Array.from({ length: 14 }, (_, i) => dayKey(now - (13 - i) * 864e5));
   const out = MUNI_BEACHES.map(x => ({ id: x.id, name: x.name, nameAr: x.nameAr, lat: x.lat, lng: x.lng, cleanups: 0, items: 0, litres: 0,
-    alertsOpen: 0, urgentOpen: 0, solved: 0, solveMins: [], bins: 0, perDay: Object.fromEntries(days.map(d => [d, 0])) }));
+    alertsOpen: 0, urgentOpen: 0, solved: 0, solveMins: [], bins: 0, binsFull: 0, perDay: Object.fromEntries(days.map(d => [d, 0])) }));
   const byId = Object.fromEntries(out.map(x => [x.id, x]));
   for (const c of Object.values(C || {})) {                          // clean-ups: counted per beach, never located
     if (!c || c.status !== "done") continue;
@@ -1016,7 +1036,7 @@ A["m.overview"] = async (env, b, req) => {
     o.cleanups++; o.items += n; o.litres += litresOf(c.items, n);
     const d = dayKey(c.endTime || c.time); if (d in o.perDay) o.perDay[d]++;
   }
-  for (const bn of Object.values(B || {})) { const bch = bn && beachOf(bn.lat, bn.lng); if (bch) byId[bch.id].bins++; }
+  for (const bn of Object.values(B || {})) { const bch = bn && beachOf(bn.lat, bn.lng); if (bch) { byId[bch.id].bins++; if (bn.state === "full" || (fillOf(bn) ?? 0) >= BIN_FULL) byId[bch.id].binsFull++; } }
   const alerts = [];
   for (const [id, r] of Object.entries(R || {})) {                   // high-level alerts, with where they are
     if (!r || !["urgent", "high"].includes(r.level) || ["rejected", "merged", "removed"].includes(r.status)) continue;
@@ -1199,7 +1219,7 @@ A["s.alerts"] = async (env, b, req) => {
     }).sort((a, c) => (a.status === "done") - (c.status === "done") || (a.level === "urgent" ? 0 : 1) - (c.level === "urgent" ? 0 : 1) || c.time - a.time);
   const C0 = await fb(env, "collects", "GET", undefined, '&orderBy="time"&limitToLast=200');
   const onDuty = Object.values(G).filter(g => g && g.active && g.onDuty && Date.now() - (g.seen || 0) < 20 * 60000).length;
-  return { alerts: list, beaches, beach: A0 || null, bins: bins.filter(x => x.src !== "tadweer").length, offers: Object.keys(O || {}).length,
+  return { alerts: list, beaches, beach: A0 || null, bins: bins.filter(x => x.src !== "tadweer").length, binsDue: bins.filter(x => x.src !== "tadweer" && (!x.levelAt || Date.now() - x.levelAt > BIN_CHECK_MS)).length, offers: Object.keys(O || {}).length,
            cleanups: Object.values(C0 || {}).filter(c => c && c.status === "done").length, guardsOnDuty: onDuty, me: me.gid ? { gid: me.gid, name: me.g.name } : null, contacts, checks: (await A["s.checks"](env, {}, req).then(x => x.reports.length + x.cleanups.length).catch(() => 0)), space: env.NS ? "demo" : "field" };
 };
 A["a.reportDelete"] = async (env, b, req) => {                // a guard removes a reported case (fake, duplicate, test or no longer needed)
@@ -1251,7 +1271,7 @@ A["a.dash"] = async (env, b, req) => {
     reports: reports.sort((a, b) => b.time - a.time),
     collects: collects.sort((a, b) => b.time - a.time),
     guards: Object.entries(G || {}).filter(([, g]) => g && g.active).map(([id, g]) => ({ id, name: g.name, team: g.team, zone: g.zone, station: g.station || "", lat: g.lat ?? null, lng: g.lng ?? null, onDuty: !!g.onDuty && Date.now() - (g.seen || 0) < 20 * 60000, joined: !!g.pin, invite: invites[id] || "" })),
-    bins: Object.entries(B || {}).map(([id, x]) => noQr({ id, ...x })),
+    bins: Object.entries(B || {}).map(([id, x]) => noQr({ id, ...x, fill: fillOf(x), due: !x.levelAt || Date.now() - x.levelAt > BIN_CHECK_MS })),
     offers: Object.entries(O || {}).map(([id, o]) => ({ id, ...o })),
     area: area || null,
     stats: {
@@ -1543,10 +1563,10 @@ A["a.review"] = async (env, b, req) => {                // a person decides on a
 };
 A["a.collectReview"] = async (env, b, req) => {          // clean-ups the computer could not decide: approve or refuse
   const me = await adminOf(env, req), by = nameOf(me), cid = KEY(b.id);
-  const t = await txn(env, `collects/${cid}`, c => c && c.status === "held" ? { ...c, status: b.ok ? "done" : "rejected", verif: b.ok ? "staff" : "rejected", reviewedBy: by, reviewedAt: Date.now(), ...(b.ok ? { points: collectPoints(c.count || 1), endTime: c.endTime || Date.now() } : { reason: str(b.note, 120) || "Checked by the beach team" }) } : undefined);
+  const t = await txn(env, `collects/${cid}`, c => c && c.status === "held" ? { ...c, status: b.ok ? "done" : "rejected", verif: b.ok ? "staff" : "rejected", reviewedBy: by, reviewedAt: Date.now(), ...(b.ok ? { points: collectPoints(c.count || 1) + (c.bonus || 0), endTime: c.endTime || Date.now() } : { reason: str(b.note, 120) || "Checked by the beach team" }) } : undefined);
   if (!t.ok) throw bad("nocollect"); const c = t.value; await audit(env, by, "cleanup.review", cid, b.ok ? "approved" : "refused");
   if (!b.ok || !c.uid || c.uid === "deleted") return { points: 0 };
-  const L = await ledger(env, c.uid, "clean_" + cid, collectPoints(c.count || 1), `Cleaned ${c.count || 1} items (checked by a person)`, { cap: DAILY_POINTS_CAP, trash: c.count || 1, extra: { cid } });
+  const L = await ledger(env, c.uid, "clean_" + cid, collectPoints(c.count || 1) + (c.bonus || 0), `Cleaned ${c.count || 1} items (checked by a person)`, { cap: DAILY_POINTS_CAP, trash: c.count || 1, extra: { cid } });
   if (L.paid !== c.points) await fb(env, `collects/${cid}/points`, "PUT", L.paid); return { points: L.paid };
 };
 A["a.redeemCheck"] = async (env, b, req) => {            // a shop asks: is this discount code real and unused?
@@ -1737,10 +1757,14 @@ A["s.checks"] = async (env, b, req) => {                               // everyt
 A["a.binUpdate"] = async (env, b, req) => {                            // state, what it takes, inspection, size
   const me = await adminOf(env, req), id = KEY(b.id), x = await fb(env, `bins/${id}`); if (!x) throw bad("nobin"); const up = {};
   if (BIN_STATES.includes(b.state)) { up.state = b.state; up.stateAt = Date.now(); up.stateFrom = "staff"; }
+  if (typeof b.level === "number" && num(b.level, 0, 100) != null) {           // how full it is now: starts the count again
+    up.level = Math.round(b.level); up.levelAt = Date.now(); up.added = null; up.reports = null; up.inspectedAt = Date.now();
+    if (up.level >= 100) Object.assign(up, { state: "full", stateAt: Date.now(), stateFrom: "staff" }); else if (x.state === "full") Object.assign(up, { state: "ok", stateAt: Date.now() });
+  }
   if (b.inspected) { up.inspectedAt = Date.now(); up.reports = null; }
   if (b.name != null && str(b.name, 40)) up.name = str(b.name, 40); if (b.note != null) up.maintenance = str(b.note, 120); if (num(b.litres, 1, 20000)) up.litres = num(b.litres, 1, 20000);
   if (Array.isArray(b.accepts)) up.accepts = b.accepts.filter(k => WASTE_RISK[k] === 1).slice(0, 12);
-  await fbMulti(env, Object.fromEntries(Object.entries(up).map(([k, v]) => [`bins/${id}/${k}`, v]))); await audit(env, nameOf(me), "bin.update", id, JSON.stringify(up)); return {};
+  await fbMulti(env, Object.fromEntries(Object.entries(up).map(([k, v]) => [`bins/${id}/${k}`, v]))); await audit(env, nameOf(me), "bin.update", id, JSON.stringify(up)); return { level: up.level ?? null };
 };
 A["a.binQr"] = async (env, b, req) => { await adminOf(env, req); const id = KEY(b.id); if (!await fb(env, `bins/${id}`)) throw bad("nobin"); return { qr: id + "." + await binSign(env, id) }; };
 A["u.binReport"] = async (env, b, req) => {                            // a visitor says a bin is full or broken (staff confirm it)

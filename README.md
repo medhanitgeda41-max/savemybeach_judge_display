@@ -4,8 +4,10 @@ Save My Beach keeps beaches clean and protects marine life with **no sensors on 
 detectors and **Groq AI** looks at every photo they send. Fixed safety rules on the server decide what may be picked up.
 
 - **Visitors** photograph trash, endangered marine animals, oil or other hazards. If it is safe, the app shows how to
-  pick it up and leads them to the nearest geotagged bin. Clean-ups earn points; 50 points = 50% off a drink.
-- **Beach guards** get the unsafe cases as alerts with photo and location, and geotag the bins.
+  pick it up and leads them to the nearest geotagged bin. Clean-ups earn points; 50 points = 50% off a drink. The app
+  suggests the best bin (close **and** not full) and gives 5 extra points there.
+- **Beach guards** get the unsafe cases as alerts with photo and location, geotag the bins and set how full each
+  bin is, about every 2 hours.
 - **The municipality** sees danger alerts with their location and visitor clean-ups as totals.
 
 University of Dubai · Tatweer Hackathon

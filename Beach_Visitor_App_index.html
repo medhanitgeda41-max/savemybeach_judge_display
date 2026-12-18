@@ -290,6 +290,7 @@ nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--
 .linkbtn{border:0;background:none;color:var(--teal);font:600 15px inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
 .locbox:focus{outline:none} .b-high{color:#6E3F04} nav.tabs button{color:#566D74}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bestbin{display:inline-block;background:#FFC93C;color:#10282E;font-weight:700;font-size:14.5px;border-radius:99px;padding:6px 14px;margin-bottom:12px} .card.dark .fillbar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:8px;min-width:150px} .fillbar i{display:block;height:100%;background:#5FD0A5;border-radius:99px}
 </style>
 </head>
 <body>
@@ -659,7 +660,7 @@ function showHome() {
     <div class="txt"><h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2></div>
     <button class="btn camera" onclick="startPhoto()">📷 ${L("Take a photo", "التقط صورة")}</button>
   </section>
-  <ol class="steps3">${[["Take a photo of litter, a sea animal in trouble, or anything unsafe", "صوّر المخلفات أو حيواناً بحرياً في خطر أو أي شيء خطير"], ["If the litter is safe, drop it in a bin. If not, the beach guards take over", "إذا كانت المخلفات آمنة ضعها في الحاوية، وإلا يتولى حراس الشاطئ الأمر"], ["Earn rewards and discounts", "اكسب المكافآت والخصومات"]].map((x, i) => `<li><b>${i + 1}</b><span>${L(...x)}</span></li>`).join("")}</ol>
+  <ol class="steps3">${[["Take a photo of litter, a sea animal in trouble, or anything unsafe", "صوّر المخلفات أو حيواناً بحرياً في خطر أو أي شيء خطير"], ["If the litter is safe, drop it in the suggested bin. If not, report it and the beach guard takes over", "إذا كانت المخلفات آمنة ضعها في الحاوية المقترحة، وإلا أبلغ عنها ويتولى حارس الشاطئ الأمر"], ["Earn rewards and discounts for both", "اكسب المكافآت والخصومات في الحالتين"]].map((x, i) => `<li><b>${i + 1}</b><span>${L(...x)}</span></li>`).join("")}</ol>
   ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : IS_IOS && !navigator.standalone && locState !== "granted" ? `<div class="openbar"><button class="btn ghost" onclick="openSafari()">📱 ${L("iPhone? Open in Safari", "آيفون؟ افتح في Safari")}</button></div>` : ""}
   <div id="locbar" class="card hidden" style="border-inline-start:4px solid var(--red);cursor:pointer" onclick="showLocAsk()"><b>📍 ${L("Tap to allow location", "اضغط للسماح بالموقع")}</b></div>
   ${!navigator.onLine ? `<div class="card" style="border-inline-start:4px solid var(--amber)"><b>📴 ${L("You are offline", "أنت بدون إنترنت")}</b><p class="muted" style="margin:4px 0 0">${L("Photos are saved and checked when you are back online. Urgent danger? Tell the beach staff directly.", "تُحفظ الصور وتُفحص عند عودة الاتصال. خطر عاجل؟ أخبر موظفي الشاطئ مباشرة.")}</p></div>` : ""}
@@ -959,7 +960,7 @@ function showAnalysis(r, photo, phone) {
     urgent: `🚨 <b>${L("Don't touch. Report it.", "لا تلمسه. أبلغ عنه.")}</b>`,
     high: `🟠 <b>${L("Too big or risky. Report it.", "كبير أو خطير. أبلغ عنه.")}</b>`,
     review: `🔎 <b>${c.zone ? L("Picking up is switched off here. Report it and the staff will handle it.", "الالتقاط متوقف في هذه المنطقة. أبلغ عنه وسيتولى الموظفون الأمر.") : L("We are not sure what this is. Do not touch it. Let a person check.", "لسنا متأكدين من هذا. لا تلمسه. دع شخصاً يتحقق منه.")}</b>`,
-    collect: `♻️ <b>${L("Looks like ordinary litter", "تبدو نفايات عادية")}</b>${r.demo ? "" : ` → 🗑️ → <b>+${r.points} ⭐</b>`}`,
+    collect: `♻️ <b>${L("Looks like ordinary litter", "تبدو نفايات عادية")}</b>${r.demo ? "" : ` → 🗑️ → <b>+${r.points + bonusOf(r.bins)} ⭐</b>`}`,
   }[r.route];
   const btn = {
     urgent: `<button class="btn red" onclick="sendAnalysis()">🛟 ${L("Send to the beach guard", "أرسل إلى حارس الشاطئ")}</button>`,
@@ -1032,6 +1033,8 @@ function showSent(r, C) {
 }
 
 // ----- collect & earn -----
+const bonusOf = b => (b && b[0] && b[0].bonus) || 0;                // extra points for the bin the server suggests (close and not full)
+const fillTxt = f => f == null ? "" : f >= 90 ? L("full", "ممتلئة") : f >= 60 ? L("filling up", "تمتلئ") : L("has space", "فيها مساحة");
 let watchId = null, tick = null, here = null, heading = null;
 function stopWatch() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; clearInterval(tick); tick = null; }
 function showCollect() {
@@ -1040,15 +1043,15 @@ function showCollect() {
   main.innerHTML = `
   <div class="card">
     <span class="badge b-ok">♻️ ${L("CLEAN-UP", "تنظيف")}</span>
-    <h2 style="margin-top:10px">${C.count ? "🥤 × " + C.count : "🥤"} → ${C.offline ? "⭐ " + L("when online", "عند الاتصال") : C.pendingReview ? "⭐ " + L("after a check", "بعد التحقق") : "+" + C.points + " ⭐"}</h2>
+    <h2 style="margin-top:10px">${C.count ? "🥤 × " + C.count : "🥤"} → ${C.offline ? "⭐ " + L("when online", "عند الاتصال") : C.pendingReview ? "⭐ " + L("after a check", "بعد التحقق") : "+" + (C.points + bonusOf(C.bins)) + " ⭐"}</h2>
     ${C.offline ? `<p class="muted">📴 ${L("Saved on your phone", "محفوظ على هاتفك")}</p>` : ""}
     ${C.photo ? `<img class="photo" src="${C.photo}" alt="" style="max-height:200px">` : ""}
-    <div class="flow"><div class="ok"><span>📷</span>✓</div><em>›</em><div class="on"><span>🚶</span>${L("Any bin", "أي حاوية")}</div><em>›</em><div><span>🗑️</span>${L("Photo", "صورة")}</div><em>›</em><div><span>⭐</span>${L("Points", "نقاط")}</div></div>
+    <div class="flow"><div class="ok"><span>📷</span>✓</div><em>›</em><div class="on"><span>🚶</span>${bin && bin.best ? L("Best bin", "أفضل حاوية") : L("Any bin", "أي حاوية")}</div><em>›</em><div><span>🗑️</span>${L("Photo", "صورة")}</div><em>›</em><div><span>⭐</span>${L("Points", "نقاط")}</div></div>
     <p class="muted" style="text-align:center;margin-top:8px">🤖 ${L("Same item", "نفس القطعة")} · ⏱ ${L("30 minutes", "30 دقيقة")} · 📍 ${L("at a bin", "عند الحاوية")}</p>
   </div>
   <div class="card dark">
-    ${bin ? `<div class="bin"><div class="arrow"><svg id="arr" width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#F08A4B"/></svg></div>
-      <div><div class="dist" id="dist">${fmtDist(bin.dist)}</div><p id="dir">🗑️ ${esc(bin.name || "")}</p></div></div>
+    ${bin ? `${bin.best ? `<div class="bestbin">${L("Best bin for you", "أفضل حاوية لك")} <b>+${bin.bonus} ⭐</b></div>` : ""}<div class="bin"><div class="arrow"><svg id="arr" width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#F08A4B"/></svg></div>
+      <div><div class="dist" id="dist">${fmtDist(bin.dist)}</div><p id="dir">🗑️ ${esc(bin.name || "")}</p>${bin.fill != null ? `<div class="fillbar"><i style="width:${bin.fill}%"></i></div><p style="font-size:14px;margin:4px 0 0">${bin.fill}% · ${fillTxt(bin.fill)}</p>` : ""}</div></div>
       ${bin.photo || bin.id ? `<img id="binPic" class="photo hidden" alt="" style="max-height:180px">` : ""}
       <a class="btn coral" id="binLink" href="${mapsLink(bin.lat, bin.lng)}" target="_blank" rel="noopener">🧭 ${L("Directions", "الاتجاهات")}</a>`
     : `<h3>🗑️ ${L("No bin saved near here yet", "لا توجد حاوية محفوظة قريبة")}</h3>`}
@@ -1073,16 +1076,16 @@ function showCollect() {
     t.textContent = left > 0 ? `⏱ ${h ? h + L(" h ", " س ") : ""}${mnt}${L(" min left", " د متبقية")}` : L("Time is up (30 minutes). Start a new clean-up.", "انتهى الوقت (30 دقيقة). ابدأ تنظيفاً جديداً.");
     if (!here) return;
     const all = [...(C.bins || []), ...((binCache.get() || {}).bins || [])];
-    const nb = all.map(b => ({ ...b, d: distM(here.lat, here.lng, b.lat, b.lng) })).sort((x, y) => x.d - y.d)[0];
+    const byD = all.map(b => ({ ...b, d: distM(here.lat, here.lng, b.lat, b.lng) })).sort((x, y) => x.d - y.d), near = byD[0], nb = bin && bin.best ? byD.find(b => b.id === bin.id) : near;      // the arrow leads to the suggested bin, but any bin is accepted
     if (!nb) return;
     const d = nb.d, br = bearing(here.lat, here.lng, nb.lat, nb.lng);
     if ($("#dist")) $("#dist").textContent = fmtDist(d);
     if ($("#dir")) $("#dir").textContent = `🧭 ${compass(br)} · 🗑️ ${nb.name || ""}`;
     const lk = $("#binLink"); if (lk) lk.href = mapsLink(nb.lat, nb.lng);
     const a = $("#arr"); if (a) a.style.transform = `rotate(${heading != null ? br - heading : br}deg)`;
-    const scanned = !!qrScan(), at = d <= 35 + Math.min(here.acc || 0, 40) || (scanned && d < 400), weak = (here.acc || 0) > 60 && !scanned;
+    const reach = 35 + Math.min(here.acc || 0, 40), scanned = !!qrScan(), at = near.d <= reach || (scanned && near.d < 400), other = bin && bin.best && d > reach, weak = (here.acc || 0) > 60 && !scanned;
     $("#binBtn").disabled = isDemoUser() ? left <= 0 : (!at || weak || left <= 0);
-    $("#binHint").textContent = weak ? `📡 ${L("Weak GPS", "إشارة ضعيفة")} (± ${Math.round(here.acc)} ${L("m", "م")})` : at ? "✅ " + L("You're at a bin!", "أنت عند الحاوية!") : "🔒 " + L("Unlocks at a bin", "يُفتح عند الحاوية");
+    $("#binHint").textContent = weak ? `📡 ${L("Weak GPS", "إشارة ضعيفة")} (± ${Math.round(here.acc)} ${L("m", "م")})` : at ? (other ? L(`You're at another bin. It counts, but ${bin.name} gives +${bin.bonus} ⭐ more.`, `أنت عند حاوية أخرى. تُحتسب، لكن ${bin.name} تمنحك +${bin.bonus} ⭐ إضافية.`) : "✅ " + (bin && bin.best ? L("You're at the best bin!", "أنت عند أفضل حاوية!") : L("You're at a bin!", "أنت عند الحاوية!"))) : "🔒 " + L("Unlocks at a bin", "يُفتح عند الحاوية");
     if (navigator.onLine) refreshBins(here);
   };
   if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(p => { here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; if (p.coords.heading != null && !isNaN(p.coords.heading)) heading = p.coords.heading; upd(); }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
@@ -1112,7 +1115,7 @@ async function finishCollect(manual) {
           <p>${catIcon(un.cat)} <b>${esc(un.title)}</b><br>🏪 ${esc(un.shop)}</p>
           ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Go to the shop", "اذهب إلى المتجر")}</a>` : ""}
           <button class="btn coral" onclick="${un.sid ? "orderSheet" : "redeem"}('${esc(un.id)}')">${un.sid ? "🛍️ " + L("Order it", "اطلبه") : "🎟️ " + L("Get my code", "احصل على الرمز")}</button></div>` : ""}
-        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have helped clear <b>${r.trash} item${r.trash > 1 ? "s" : ""}</b> from the beach.`, `ساهمت في إزالة <b>${r.trash} قطعة</b> من الشاطئ.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to your next reward`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى لمكافأتك التالية`) : ""}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
+        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2>${r.bonus ? `<p><b>${L(`Best bin: +${r.bonus} ⭐ included`, `أفضل حاوية: تشمل +${r.bonus} ⭐`)}</b></p>` : ""}<p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have helped clear <b>${r.trash} item${r.trash > 1 ? "s" : ""}</b> from the beach.`, `ساهمت في إزالة <b>${r.trash} قطعة</b> من الشاطئ.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to your next reward`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى لمكافأتك التالية`) : ""}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
         ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('mine')">⭐ ${L("My points", "نقاطي")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
     } else if (r.result === "held") {
       main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>${L("Received. A person will check it", "تم الاستلام. سيتحقق منه شخص")}</h2><p>${r.why === "duplicate_photo" ? L("The photo looks like one we already have.", "الصورة تشبه صورة لدينا.") : r.why === "location_not_verified" ? L("We could not confirm the place by GPS.", "لم نتمكن من تأكيد المكان عبر GPS.") : r.why === "no_ai_answer" ? L("The automatic photo check did not answer.", "لم يستجب فحص الصور التلقائي.") : L("Something was unusual, so we make sure.", "هناك شيء غير معتاد، لذلك نتأكد.")}<br><b>${L(`${r.points || 0} points are waiting.`, `${r.points || 0} نقطة بانتظار التحقق.`)}</b></p><button class="btn" onclick="showHome()">OK</button></div>`;
