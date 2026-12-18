@@ -1,6 +1,14 @@
 {
   "rules": {
     ".read": false,
-    ".write": false
+    ".write": false,
+    "reports": { ".indexOn": ["time", "status", "uid", "level"] },
+    "collects": { ".indexOn": ["time", "status"] },
+    "pending": { ".indexOn": ["time"] },
+    "idem": { ".indexOn": ["time"] },
+    "demo": {
+      "reports": { ".indexOn": ["time", "status", "uid", "level"] },
+      "collects": { ".indexOn": ["time", "status"] }
+    }
   }
 }

@@ -797,6 +797,12 @@ header{background:var(--dark)} header .logo{background:#fff;color:var(--dark)}
 .rrow>span{font-weight:700;color:var(--dark)} .rrow>div{color:var(--body);overflow-wrap:anywhere}
 .vbtns{display:flex;flex-direction:column;gap:8px;margin-top:12px} .vbtns .btn{width:100%;margin:0;text-align:center}
 #navBtn{display:block;margin-top:10px;text-align:center} #navBtn.hidden{display:none}
+.filters{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding:2px} .filters select,.filters input{width:auto;min-width:118px;margin:0;font-size:14.5px;padding:10px}
+.late{background:var(--red);color:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;flex:none} .steps6{display:flex;gap:3px;margin:10px 0 4px} .steps6 i{flex:1;height:6px;border-radius:3px;background:#E1EAEA} .steps6 i.on{background:var(--teal)}
+.hist{border-inline-start:3px solid var(--soft);padding-inline-start:12px;margin-top:8px} .hist div{font-size:14px;color:var(--body);margin-bottom:8px} .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px} .two2 img{width:100%;border-radius:10px} .two2 small{display:block;color:var(--body)}
+.flag{display:inline-block;background:#FCEBD2;color:#6E3F04;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;margin:4px 4px 0 0} .muted{color:#3C5560}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #B4531A;outline-offset:2px}
+.qrsheet{text-align:center} .qrsheet svg{width:min(70vw,300px);height:auto} @media print{header,.noprint{display:none!important} body{background:#fff}} @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -854,7 +860,7 @@ function applyLang() {
   $("#langBtn").textContent = LANG === "ar" ? "EN" : "ع"; $("#appName").textContent = T("Beach Guard", "حارس الشاطئ");
 }
 let view = "menu";
-function toggleLang() { LANG = LANG === "ar" ? "en" : "ar"; store.set("smb_lang", LANG); applyLang(); if (!TOKEN) login(); else ({ menu, map: showMap, bins: showBins, alerts: showAlerts, ead: () => showAgency() }[view] || menu)(); }
+function toggleLang() { LANG = LANG === "ar" ? "en" : "ar"; store.set("smb_lang", LANG); applyLang(); if (!TOKEN) login(); else ({ menu, checks: showChecks, map: showMap, bins: showBins, alerts: showAlerts, ead: () => showAgency() }[view] || menu)(); }
 const dist = (a, b, c, d) => { const R = 6371000, r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const fmtD = m => m == null ? "" : m < 1000 ? Math.round(m) + T(" m", " م") : (m / 1000).toFixed(1) + T(" km", " كم");
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? T("just now", "الآن") : s < 3600 ? T(Math.round(s / 60) + " min ago", "قبل " + Math.round(s / 60) + " د") : s < 86400 ? T(Math.round(s / 3600) + " h ago", "قبل " + Math.round(s / 3600) + " س") : new Date(t).toLocaleString(LANG === "ar" ? "ar-AE" : "en-GB"); };
@@ -869,8 +875,9 @@ const ERR = { login: ["Wrong pass code.", "رمز الدخول غير صحيح."
   nobin: ["That bin no longer exists.", "هذه الحاوية لم تعد موجودة."],
   bad: ["The server is older than this app. Paste the latest savemybeach-worker.js into Cloudflare and click Deploy.", "الخادم أقدم من التطبيق. الصق أحدث savemybeach-worker.js في Cloudflare واضغط Deploy."],
   demo: ["The demo account can't do this. Log in as a real guard.", "الحساب التجريبي لا يمكنه فعل ذلك. سجّل الدخول كحارس حقيقي."] };
+Object.assign(ERR, { admin: ["Only the administrator can do this.", "هذا متاح للمسؤول فقط."], step: ["This step is not possible now. Refresh the list.", "هذه الخطوة غير ممكنة الآن. حدّث القائمة."], noguard: ["That guard is not active.", "هذا الحارس غير نشط."], noreport: ["This case was already handled.", "تم التعامل مع هذه الحالة."], nocollect: ["Someone already decided this one.", "قرر شخص آخر في هذه الحالة."], busy: ["The server is busy. Try again.", "الخادم مشغول. حاول مرة أخرى."], db: ["The server could not save this. Try again.", "لم يتمكن الخادم من الحفظ. حاول مرة أخرى."], demooff: ["The demonstration is closed.", "العرض التجريبي مغلق."], slow: ["Too many requests. Wait a minute.", "طلبات كثيرة. انتظر دقيقة."] });
 const errT = e => ERR[e] ? T(...ERR[e]) : T("Something went wrong", "حدث خطأ") + " (" + e + ")";
-let stats = {}, me = store.get("sg_name") ? { name: store.get("sg_name") } : null;
+let checksN = 0, contacts = [], stats = {}, me = store.get("sg_name") ? { name: store.get("sg_name") } : null;
 let TOKEN = store.get("sg_token"), DEMO = store.get("sg_demo") === "1", here = null, watch = null, alerts = [], beach = null, seen = new Set(JSON.parse(store.get("sg_seen") || "[]")), poll = null;
 
 async function api(action, data = {}) {
@@ -950,7 +957,7 @@ function login(err) {
   main.innerHTML = `${installCard(/install=1/.test(location.search))}
     <div class="card"><div style="text-align:center"><div style="font-size:44px">🛟</div><h2>${T("Beach guard", "حارس الشاطئ")}</h2></div>${tabs}
     ${err ? `<p style="color:var(--red)"><b>${esc(err)}</b></p>` : ""}${form}
-    <div class="demo"><span style="font-size:24px">🎮</span><div style="flex:1;text-align:start"><span class="muted">${T("Trial guard code", "رمز الحارس التجريبي")}</span><br><b>${DEMO_CODE}</b></div>
+    <div class="demo"><span style="font-size:24px">🎮</span><div style="flex:1;text-align:start"><span class="muted">${T("Demonstration with example data", "عرض تجريبي ببيانات مثال")}</span><br><b>${DEMO_CODE}</b></div>
       <button class="btn sm teal" onclick="demoLogin()">${T("Try demo", "جرّب")}</button></div></div>`;
 }
 function demoLogin() { loginMode = "code"; login(); $("#code").value = DEMO_CODE; doLogin(); }
@@ -967,7 +974,7 @@ async function doRegister() {
   try { const r = await api("g.signup", { name: $("#rn").value, user: $("#ru").value, pass: $("#rp").value, code: $("#rc").value }); toast("✅ " + T("Guard account created", "تم إنشاء حساب الحارس")); saveLogin(r); }
   catch (e) { if (e.message !== "auth") login(errT(e.message)); }
 }
-const demoBar = () => DEMO ? `<div class="demobar">🎮 ${T("Trial guard · you can handle the alerts", "حارس تجريبي · يمكنك التعامل مع التنبيهات")}</div>` : "";
+const demoBar = () => DEMO ? `<div class="demobar">🎮 ${T("DEMONSTRATION: example data for Al Dhafra. Nothing here is real.", "عرض تجريبي: بيانات مثال للظفرة. لا شيء هنا حقيقي.")}</div>` : "";
 
 // ================= MENU =================
 async function menu() {
@@ -978,6 +985,7 @@ async function menu() {
     <div class="stats"><div><b id="stA">${open}</b><span>🚨 ${T("alerts", "تنبيهات")}</span></div><div><b id="stC">${stats.cleanups ?? "–"}</b><span>♻️ ${T("clean-ups", "تنظيف")}</span></div><div><b id="stB">${stats.bins ?? "–"}</b><span>🗑️ ${T("bins", "حاويات")}</span></div></div></div>
   <div class="menu">
     <button class="tile wide t-alert" onclick="showAlerts()"><div class="ic">🚨</div><div><b>${T("Alerts", "التنبيهات")}</b><span>${T("Photo, place, directions: tap to go", "صورة، مكان، اتجاهات: اضغط للذهاب")}</span></div>${open ? `<div class="badge">${open}</div>` : ""}</button>
+    <button class="tile wide" onclick="showChecks()"><div class="ic">🔎</div><div><b>${T("To check", "بانتظار التحقق")}</b><span>${T("Unclear reports and clean-ups waiting for a person", "بلاغات غير واضحة وعمليات تنظيف تنتظر تحقق شخص")}</span></div><div class="badge ${checksN ? "" : "hidden"}" id="ckB">${checksN}</div></button>
     <button class="tile wide" onclick="showMap()"><div class="ic">🗺️</div><div><b>${T("Live map", "الخريطة المباشرة")}</b><span>${T("Every alert on the map", "كل التنبيهات على الخريطة")}</span></div></button>
     <button class="tile wide" onclick="showBins()"><div class="ic">🗑️</div><div><b>${T("Tag a bin", "تسجيل حاوية")}</b><span>${T("Stand next to a bin, take a photo, save its GPS", "قف بجانب الحاوية، صوّرها واحفظ موقعها")}</span></div></button>
   </div>
@@ -1116,7 +1124,10 @@ async function loadBins() {
   const n = bins.length + 1; const id = $("#binId"); if (id && !id.value) id.value = "BIN-" + String(n).padStart(2, "0");
   const Ls = $("#binList"); if (!Ls) return;
   Ls.innerHTML = bins.length ? bins.map(b => `<div class="item"><img class="thumb" data-k="bin_${esc(b.id)}" alt=""><div><b>${esc(b.name)}</b><br><span class="muted">${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}${here ? " · " + fmtD(dist(here.lat, here.lng, b.lat, b.lng)) : ""}</span></div>
-    <a class="btn ghost sm" href="${mapsDir(b.lat, b.lng)}" target="_blank" rel="noopener">🧭</a><button class="btn ghost sm" onclick="delBin('${esc(b.id)}')">✕</button></div>`).join("") : `<p class='muted'>${T("No bins yet.", "لا توجد حاويات بعد.")}</p>`;
+    <a class="btn ghost sm" href="${mapsDir(b.lat, b.lng)}" target="_blank" rel="noopener" aria-label="${T("Directions", "الاتجاهات")}">🧭</a><button class="btn ghost sm" aria-label="${T("Remove", "إزالة")}" onclick="delBin('${esc(b.id)}')">✖</button></div>
+    <div class="row" style="margin:0 0 12px"><select aria-label="${T("State of", "حالة")} ${esc(b.name)}" style="margin:0;font-size:14.5px;padding:10px" onchange="binSet('${esc(b.id)}',{state:this.value})">${[["ok", "Working", "تعمل"], ["full", "Full", "ممتلئة"], ["maintenance", "Needs repair", "تحتاج صيانة"], ["out_of_service", "Out of service", "خارج الخدمة"]].map(([k, en, ar]) => `<option value="${k}" ${(b.state || "ok") === k ? "selected" : ""}>${T(en, ar)}</option>`).join("")}</select>
+      <button class="btn ghost sm" style="flex:none" onclick="binSet('${esc(b.id)}',{inspected:true})">✅ ${T("Inspected", "تم الفحص")}</button><button class="btn ghost sm" style="flex:none" onclick="binQr('${esc(b.id)}')">🔳 QR</button></div>
+    ${b.reports ? `<p class="flag">${T("Visitors reported a problem", "أبلغ الزوار عن مشكلة")} (${Object.keys(b.reports).length})</p>` : ""}${b.inspectedAt ? `<p class="muted" style="margin:-4px 0 12px">${T("Last inspection", "آخر فحص")}: ${ago(b.inspectedAt)}</p>` : ""}`).join("") : `<p class='muted'>${T("No bins yet.", "لا توجد حاويات بعد.")}</p>`;
   popPhotos(Ls);
 }
 async function saveBin() {
@@ -1132,12 +1143,18 @@ async function saveBin() {
   } catch (e) { toast(errT(e.message)); } finally { gpsUI(); }
 }
 
+async function binSet(id, x) { try { await api("a.binUpdate", { id, ...x }); toast("✓"); loadBins(); } catch (e) { toast(errT(e.message)); loadBins(); } }
+async function binQr(id) {                       // sticker for the bin: opens the visitor app, signed so it cannot be invented
+  try { const r = await api("a.binQr", { id }), b = bins.find(x => x.id === id); if (!window.qrcode) await new Promise((res, rej) => { const x = document.createElement("script"); x.src = "lib/qrcode.js"; x.onload = res; x.onerror = () => rej(new Error("server")); document.head.appendChild(x); });
+    const q = qrcode(0, "M"); q.addData(VISITOR_URL + "/?bin=" + r.qr); q.make(); view = "qr"; main.innerHTML = `<div class="noprint">${sub("🔳 " + T("Bin sticker", "ملصق الحاوية"))}</div><div class="card qrsheet"><h2>Save My Beach · أنقذ شاطئي</h2>${q.createSvgTag({ cellSize: 6, margin: 12, scalable: true })}<h3>${esc(b ? b.name : "")}</h3><p>Scan when your litter is in the bin<br>امسح الرمز بعد وضع النفايات في الحاوية</p></div><div class="noprint"><button class="btn" onclick="print()">${T("Print", "طباعة")}</button><button class="btn ghost" onclick="showBins()">${T("Back", "رجوع")}</button><p class="muted">${T("A sticker can be photographed, so it is extra evidence and never enough alone.", "يمكن تصوير الملصق، لذلك هو دليل إضافي ولا يكفي وحده.")}</p></div>`; }
+  catch (e) { toast(errT(e.message)); }
+}
 async function delBin(id) { if (!confirm(T("Remove this bin?", "إزالة هذه الحاوية؟"))) return; try { await api("a.binRemove", { id }); toast("✓"); loadBins(); } catch (e) { toast(errT(e.message)); } }
 
 // ================= 2) DANGEROUS ALERTS =================
 async function loadAlerts(render) {
   try {
-    const r = await api("s.alerts", here ? { lat: here.lat, lng: here.lng } : {}); alerts = r.alerts;
+    const r = await api("s.alerts", here ? { lat: here.lat, lng: here.lng } : {}); alerts = r.alerts; checksN = r.checks || 0; contacts = r.contacts || []; { const b = $("#ckB"); if (b) { b.textContent = checksN; b.classList.toggle("hidden", !checksN); } }
     if (r.me) { me = r.me; store.set("sg_name", r.me.name); }
     const od = document.getElementById("onDuty"); if (od && r.guardsOnDuty != null) od.textContent = `🟢 ${T("On duty", "في الخدمة")} · 👥 ${r.guardsOnDuty}`;
     alerts.sort((a, b) => (a.status === "done") - (b.status === "done") || (b.mine ? 1 : 0) - (a.mine ? 1 : 0)); beach = r.beach || beach; stats = { bins: r.bins, cleanups: r.cleanups };
@@ -1158,12 +1175,13 @@ function alertCard(a) {
   const d = here && a.lat != null ? dist(here.lat, here.lng, a.lat, a.lng) : null;
   return `<div class="card alert ${a.level} ${a.status === "done" ? "done" : ""}">
     <div class="row" style="flex-wrap:wrap"><span style="flex:none" class="pill ${a.status === "done" ? "p-done" : "p-" + a.level}">${a.status === "done" ? "✅ " + T("SOLVED", "تم الحل") : a.level === "urgent" ? "🔴 " + T("URGENT", "عاجل") : "🟠 " + T("HIGH", "عالي")} · ${a.severity}/5</span>
-      ${a.ead ? `<span style="flex:none" class="pill p-ead">🏛️ EAD</span>` : ""}${a.demo ? `<span style="flex:none" class="pill p-demo">DEMO</span>` : ""}<span class="muted" style="text-align:end">${ago(a.time)}${a.witnesses > 1 ? ` · 👥 ${a.witnesses}` : ""}</span></div>
+      ${a.ead ? `<span style="flex:none" class="pill p-ead">🏛️ EAD</span>` : ""}${a.demo ? `<span style="flex:none" class="pill p-demo">DEMO</span>` : ""}${a.overdue ? `<span class="late">${T("LATE", "متأخر")}</span>` : ""}<span class="muted" style="text-align:end">${ago(a.time)}${a.witnesses > 1 ? ` · 👥 ${a.witnesses}` : ""}</span></div>
     ${a.mine && a.status !== "done" ? `<div class="mine">📍 ${T("Sent to you: you are the nearest guard", "أُرسل إليك: أنت أقرب حارس")}${a.assignedDist != null ? ` (${fmtD(a.assignedDist)})` : ""}</div>`
       : a.guardName && a.status !== "done" ? `<p class="muted" style="margin:6px 0 0">👥 ${T("Sent to", "أُرسل إلى")} ${esc(a.guardName)}</p>` : ""}
     <h3 style="margin-top:8px">${catI(a.category)} ${esc(LANG === "ar" ? catN(a.category) : a.title || catN(a.category))}</h3>
-    <div class="sev">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= a.severity ? "on" : ""}"></i>`).join("")}</div>
-    <img class="photo" data-k="r_${esc(a.id)}" alt="">
+    <p class="muted" style="margin:0">${esc(a.ref || "")} · ${T("Danger", "الخطورة")} ${a.risk || a.severity}/5</p>
+    <div class="steps6" role="img" aria-label="${stgT(a.stage)}">${ST6.map((k, i) => `<i class="${i <= ST6.indexOf(a.stage) ? "on" : ""}"></i>`).join("")}</div><p class="muted" style="margin:0 0 6px"><b>${stgT(a.stage)}</b></p>
+    ${a.noPhoto ? `<p class="muted">${T("Sent without a photo.", "أُرسل بدون صورة.")}</p>` : `<img class="photo" data-k="r_${esc(a.id)}" alt="">`}${a.dup ? `<span class="flag">${T("Looks like an earlier photo", "تشبه صورة سابقة")}</span>` : ""}
     <div class="rep">
       ${a.reasons.length ? `<div class="rrow"><span>🤖 ${T("AI saw", "ما رآه الذكاء الاصطناعي")}</span><div>${a.reasons.map(x => `• ${esc(x)}`).join("<br>")}</div></div>` : ""}
       ${a.animal ? `<div class="rrow"><span>🐾 ${T("Animal", "الحيوان")}</span><div>${esc(a.animal)}</div></div>` : ""}
@@ -1171,7 +1189,7 @@ function alertCard(a) {
       ${a.area ? `<div class="rrow"><span>📐 ${T("Size", "المساحة")}</span><div>${a.area} m²</div></div>` : ""}
       ${a.nearWater || a.peopleRisk ? `<div class="rrow"><span>⚠️ ${T("Risk", "الخطر")}</span><div>${[a.nearWater && T("Near the water", "قرب الماء"), a.peopleRisk && T("Risk to people", "خطر على الناس")].filter(Boolean).join(" · ")}</div></div>` : ""}
       ${a.bring ? `<div class="rrow"><span>🧰 ${T("Bring", "أحضر")}</span><div>${esc(a.bring)}</div></div>` : ""}
-      ${a.note ? `<div class="rrow"><span>💬 ${T("Visitor note", "ملاحظة الزائر")}</span><div>${esc(a.note)}</div></div>` : ""}
+      ${a.resolution ? `<div class="rrow"><span>✅ ${T("What was done", "ما تم فعله")}</span><div>${esc(a.resolution)}</div></div>` : ""}${a.note ? `<div class="rrow"><span>💬 ${T("Visitor note", "ملاحظة الزائر")}</span><div>${esc(a.note)}</div></div>` : ""}
       <div class="rrow"><span>🕒 ${T("Reported", "وقت البلاغ")}</span><div>${new Date(a.time).toLocaleString(LANG === "ar" ? "ar-AE" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${ago(a.time)}</div></div>
       <div class="rrow"><span>📍 ${T("Location", "الموقع")}</span><div>${a.approx ? T("Approximate (visitor's GPS was off)", "تقريبي (موقع الزائر كان مغلقاً)") : `${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}${a.acc ? ` (± ${Math.round(a.acc)} m)` : ""}`}${d != null ? `<br><b>${fmtD(d)}</b> ${T("from you", "منك")}` : ""}</div></div>
       <div class="rrow"><span>📋 ${T("Status", "الحالة")}</span><div>${a.status === "done" ? "✅ " + T("Solved", "تم الحل") : a.status === "accepted" ? "🏃 " + T("A guard is on the way", "حارس في الطريق") : "🆕 " + T("New", "جديد")}</div></div>
@@ -1179,23 +1197,62 @@ function alertCard(a) {
     <div class="vbtns">
       <a class="btn coral" href="${mapsDir(a.lat, a.lng)}" target="_blank" rel="noopener">🧭 ${T("Navigate there (Google Maps)", "انتقل إلى هناك (خرائط جوجل)")}</a>
       <button class="btn ghost" onclick="routeTo('${a.id}')">🗺️ ${T("Show the route on the map", "اعرض الطريق على الخريطة")}</button>
-      ${a.status === "done" ? "" : `${a.status === "new" ? `<button class="btn ghost" onclick="setStatus('${a.id}','accepted')">🏃 ${T("I'm on my way", "أنا في الطريق")}</button>` : ""}
-      <button class="btn teal" onclick="setStatus('${a.id}','done')">✅ ${T("Mark as solved", "تعليم كمحلول")}</button>
+      ${a.status === "done" ? "" : `${["reported", "assigned"].includes(a.stage) ? `<button class="btn ghost" onclick="step('${a.id}','ack')">👀 ${T("I have seen it", "اطّلعت عليه")}</button>` : ""}${a.status === "new" ? `<button class="btn ghost" onclick="setStatus('${a.id}','accepted')">🏃 ${T("I'm on my way", "أنا في الطريق")}</button>` : ""}
+      <button class="btn teal" onclick="solveSheet('${a.id}')">✅ ${T("Mark as solved", "تعليم كمحلول")}</button>
       <button class="btn ghost" onclick="showAgency('${a.id}')">🏛️ ${T("Report to EAD", "أبلغ هيئة البيئة")}</button>
-      <a class="btn ghost" href="tel:999">🚑 ${T("Call 999", "اتصل 999")}</a>`}
+      <a class="btn ghost" href="tel:999">🚑 ${T("Call 999", "اتصل 999")}</a>${contacts.map(c => `<a class="btn ghost" href="tel:${esc(c.phone.replace(/ /g, ""))}">📞 ${esc(c.name)}</a>`).join("")}`}
+      <details data-id="${a.id}" ontoggle="caseOpen(this)" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;padding:10px 0">🗂️ ${T("History and more steps", "السجل وخطوات أخرى")}</summary><div class="cbox"></div></details>
       <button class="btn ghost" style="color:var(--red)" onclick="delReport('${a.id}')">🗑️ ${T("Remove this case", "إزالة هذه الحالة")}</button>
     </div>
   </div>`;
 }
-function drawAlerts() {
-  const Ls = $("#alist"); if (!Ls) return;
-  Ls.innerHTML = alerts.length ? alerts.map(a => alertCard(a)).join("") : `<div class="card" style="text-align:center"><div style="font-size:44px">🌊</div><p>${T("No dangerous alerts. All good!", "لا توجد تنبيهات خطرة. كل شيء بخير!")}</p></div>`;
-  popPhotos(Ls);
+const ST6 = ["reported", "assigned", "acknowledged", "progress", "resolved", "closed"], STG = { reported: ["Reported", "تم الإبلاغ"], acknowledged: ["Acknowledged", "تم الاطلاع"], assigned: ["Assigned", "تم الإسناد"], progress: ["In progress", "قيد التنفيذ"], resolved: ["Resolved", "تم الحل"], closed: ["Closed", "مغلقة"] };
+const stgT = s => STG[s] ? T(...STG[s]) : s;
+let F = { st: "open", lv: "", be: "", ty: "", who: "", day: "", sort: "risk" };
+function shown() {
+  let l = alerts.filter(a => (F.st === "open" ? a.status !== "done" : F.st === "late" ? a.overdue : F.st ? a.stage === F.st : true) && (!F.lv || String(a.risk) === F.lv) && (!F.be || a.beach === F.be) && (!F.ty || a.category === F.ty) && (!F.who || (F.who === "me" ? a.mine : !a.guard)) && (!F.day || Date.now() - a.time < F.day * 864e5));
+  const k = { risk: (x, y) => !!y.overdue - !!x.overdue || (y.risk || 0) - (x.risk || 0) || x.time - y.time, new: (x, y) => y.time - x.time, near: (x, y) => here ? dist(here.lat, here.lng, x.lat, x.lng) - dist(here.lat, here.lng, y.lat, y.lng) : 0 }[F.sort]; return l.sort((x, y) => (x.status === "done") - (y.status === "done") || k(x, y));
 }
+function filters() {
+  const sel = (k, lab, o) => `<select aria-label="${lab}" onchange="F.${k}=this.value;drawAlerts()">${o.map(([v, t]) => `<option value="${esc(v)}" ${String(F[k]) === String(v) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`, uniq = f => [...new Set(alerts.map(f).filter(Boolean))];
+  return `<div class="filters">${sel("st", T("Status", "الحالة"), [["open", T("Open", "مفتوحة")], ["late", T("Late", "متأخرة")], ["", T("All", "الكل")], ...Object.keys(STG).map(k => [k, stgT(k)])])}${sel("sort", T("Order", "الترتيب"), [["risk", T("Most serious first", "الأخطر أولاً")], ["new", T("Newest first", "الأحدث أولاً")], ["near", T("Nearest first", "الأقرب أولاً")]])}${sel("lv", T("Danger level", "مستوى الخطر"), [["", T("Any level", "كل المستويات")], ...[5, 4, 3].map(n => [n, T("Level ", "المستوى ") + n])])}${sel("ty", T("Type", "النوع"), [["", T("Any type", "كل الأنواع")], ...uniq(a => a.category).map(c => [c, catN(c)])])}${uniq(a => a.beach).length ? sel("be", T("Beach", "الشاطئ"), [["", T("Any beach", "كل الشواطئ")], ...uniq(a => a.beach).map(b => [b, b])]) : ""}${sel("who", T("Assigned", "المُسند إليه"), [["", T("Anyone", "أي شخص")], ["me", T("Me", "أنا")], ["none", T("Nobody", "لا أحد")]])}${sel("day", T("Date", "التاريخ"), [["", T("Any date", "أي تاريخ")], [1, T("Last 24 hours", "آخر 24 ساعة")], [7, T("Last 7 days", "آخر 7 أيام")], [30, T("Last 30 days", "آخر 30 يوماً")]])}</div>`;
+}
+function drawAlerts() {
+  const Ls = $("#alist"); if (!Ls) return; const l = shown(), sc = Ls.querySelector(".filters"), x = sc ? sc.scrollLeft : 0, act = document.activeElement && document.activeElement.getAttribute("aria-label"), open = new Set([...Ls.querySelectorAll("details[open]")].map(d => d.dataset.id));
+  Ls.innerHTML = filters() + `<p class="muted" style="margin:0 4px 10px" role="status">${l.length} ${T("cases", "حالة")}</p>` + (l.length ? l.slice(0, 40).map(a => alertCard(a)).join("") : `<div class="card" style="text-align:center"><div style="font-size:44px">🌊</div><p>${alerts.length ? T("No case matches these filters.", "لا توجد حالة تطابق هذه المرشحات.") : T("No dangerous alerts.", "لا توجد تنبيهات خطرة.")}</p></div>`);
+  Ls.querySelector(".filters").scrollLeft = x; if (act) { const e = Ls.querySelector(`[aria-label="${act}"]`); if (e) e.focus(); } popPhotos(Ls); for (const id of open) { const d = Ls.querySelector(`details[data-id="${id}"]`); if (d) { d.open = true; } }
+}
+async function caseOpen(d) {                                            // history and the less common steps, loaded when opened
+  if (!d.open) return; const id = d.dataset.id, box = d.querySelector(".cbox"), a = alerts.find(x => x.id === id); if (!a) return; box.innerHTML = "⏳";
+  try { const c = await api("s.case", { id }), same = alerts.filter(x => x.id !== id && x.status !== "done");
+    box.innerHTML = `<div class="hist">${c.log.length ? c.log.map(h => `<div><b>${esc(h.what)}</b>${h.to ? " → " + esc(h.to) : ""} · ${esc(h.by)}<br>${new Date(h.time).toLocaleString(LANG === "ar" ? "ar-AE" : "en-GB")}${h.note ? `<br>“${esc(h.note)}”` : ""}</div>`).join("") : `<div>${T("No history was recorded for this older case.", "لم يُسجّل تاريخ لهذه الحالة القديمة.")}</div>`}</div>
+      ${c.hasAfter ? `<img class="photo" data-k="r_${esc(id)}_after" alt="${T("After", "بعد")}">` : ""}
+      ${a.status !== "done" ? `${c.guards.length ? `<label for="as_${id}">${T("Give to a guard", "إسناد إلى حارس")}</label><div class="row"><select id="as_${id}">${c.guards.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("")}</select><button class="btn ghost sm" style="flex:none" onclick="step('${id}','assign',$('#as_${id}').value)">${T("Assign", "إسناد")}</button></div>` : ""}
+        ${same.length ? `<label for="mg_${id}">${T("Same problem as another case", "نفس مشكلة حالة أخرى")}</label><div class="row"><select id="mg_${id}">${same.map(x => `<option value="${esc(x.id)}">${esc(x.ref)} · ${esc(catN(x.category, x.title))}</option>`).join("")}</select><button class="btn ghost sm" style="flex:none" onclick="step('${id}','merge',$('#mg_${id}').value)">${T("Join", "دمج")}</button></div>` : ""}`
+      : `${a.stage === "resolved" ? `<button class="btn ghost" onclick="step('${id}','close')">${T("Close the case", "إغلاق الحالة")}</button>` : ""}<button class="btn ghost" onclick="step('${id}','reopen')">${T("Open it again", "إعادة الفتح")}</button>`}`; popPhotos(box); } catch (e) { box.textContent = errT(e.message); }
+}
+async function step(id, to, target) { if (to === "merge" && !confirm(T("Join this case with the other one?", "دمج هذه الحالة مع الأخرى؟"))) return; const note = to === "reopen" ? prompt(T("Why? (optional)", "لماذا؟ (اختياري)")) : ""; if (note === null) return; try { const r = await api("s.step", { id, to, target, note }); toast("✓ " + stgT(r.stage)); await loadAlerts(true); } catch (e) { toast(errT(e.message)); } }
+
+// ================= TO CHECK: things the computer left to a person =================
+const FLAG = { duplicate_photo: ["Looks like a photo we already have", "تشبه صورة لدينا"], location_not_verified: ["Place not confirmed by GPS", "المكان غير مؤكد عبر GPS"], many_in_ten_minutes: ["Many clean-ups in ten minutes", "عمليات كثيرة خلال عشر دقائق"], impossible_travel: ["Place changed too fast", "تغيّر المكان بسرعة كبيرة"] };
+async function showChecks() {
+  view = "checks"; main.innerHTML = sub("🔎 " + T("To check", "بانتظار التحقق")) + `<div id="clist"><div class="card"><p>⏳</p></div></div>`; let d; try { d = await api("s.checks"); } catch (e) { if (!$("#clist")) return; $("#clist").innerHTML = `<div class="card"><p>${esc(errT(e.message))}</p><button class="btn" onclick="showChecks()">${T("Try again", "حاول مرة أخرى")}</button></div>`; return; } if (view !== "checks" || !$("#clist")) return; checksN = d.reports.length + d.cleanups.length;
+  const no = `<p class="muted">✅ ${T("Nothing is waiting.", "لا شيء ينتظر.")}</p>`, when = t => `<span class="muted">${ago(t)}</span>`;
+  $("#clist").innerHTML = `<h3 style="margin:6px 4px">🚨 ${T("Unclear reports", "بلاغات غير واضحة")} (${d.reports.length})</h3>${d.reports.length ? d.reports.map(r => `<div class="card"><div class="row"><b>${esc(r.ref)}</b><span style="text-align:end">${when(r.time)}</span></div><h3 style="margin-top:6px">${esc(LANG === "ar" ? catN(r.category) : r.title)}</h3>${r.zone ? `<span class="flag">${T("Report-only area", "منطقة إبلاغ فقط")}: ${esc(r.zone)}</span>` : ""}${r.noPhoto ? `<p class="muted">${T("Sent without a photo.", "أُرسل بدون صورة.")}</p>` : `<img class="photo" data-k="r_${esc(r.id)}" alt="">`}${r.reasons.map(x => `<p class="muted">• ${esc(x)}</p>`).join("")}${r.note ? `<p>💬 ${esc(r.note)}</p>` : ""}
+      <a class="btn ghost" href="${mapsDir(r.lat, r.lng)}" target="_blank" rel="noopener">🧭 ${T("Go there", "اذهب إلى هناك")}</a><div class="two2"><button class="btn red" onclick="judge('${esc(r.id)}','urgent')">${T("Urgent danger", "خطر عاجل")}</button><button class="btn coral" onclick="judge('${esc(r.id)}','high')">${T("Danger", "خطر")}</button></div><button class="btn ghost" onclick="judge('${esc(r.id)}','reject')">${T("No danger", "لا خطر")}</button></div>`).join("") : `<div class="card">${no}</div>`}
+    <h3 style="margin:18px 4px 6px">♻️ ${T("Clean-ups", "عمليات التنظيف")} (${d.cleanups.length})</h3>${d.cleanups.length ? d.cleanups.map(c => `<div class="card"><div class="row"><b>${c.count} ${T("items", "قطعة")} · ${c.points} ⭐</b><span style="text-align:end">${when(c.time)}</span></div>${(c.flags.length ? c.flags : ["x"]).map(f => `<span class="flag">${FLAG[f] ? T(...FLAG[f]) : c.appeal ? T("The visitor asked for a person", "طلب الزائر تحقق شخص") : T("The photo check did not answer", "لم يستجب فحص الصور")}</span>`).join("")}
+      <div class="two2" style="margin-top:10px"><div><small>${T("On the beach", "على الشاطئ")}</small><img data-k="c_${esc(c.id)}_before" alt=""></div><div><small>${T("At the bin", "عند الحاوية")}</small><img data-k="c_${esc(c.id)}_after" alt=""></div></div>${c.dup && c.dup.ref ? `<p class="muted" style="margin-bottom:4px">${T("The earlier photo it looks like:", "الصورة السابقة المشابهة:")}</p><img class="photo" data-k="${c.dup.ref ? `c_${esc(c.dup.ref)}_before` : ""}" alt="">` : ""}
+      <p class="muted">${c.check ? `${c.check.binDist != null ? `${T("Distance to the bin", "المسافة إلى الحاوية")}: ${fmtD(c.check.binDist)} (± ${c.check.acc} m)` : T("No position was sent", "لم يُرسل موقع")} · ${c.check.sameTrash == null ? T("No AI answer", "لا رد من الذكاء الاصطناعي") : c.check.inBin && c.check.sameTrash ? T("AI: same litter, at a bin", "الذكاء الاصطناعي: نفس النفايات عند حاوية") : T("AI: does not match", "الذكاء الاصطناعي: غير متطابق")}` : ""}${c.cleared ? ` · ${T("Cleared spot", "المكان بعد التنظيف")}: ${esc(c.cleared.gone)}` : ""}</p>
+      <div class="two2"><button class="btn teal" onclick="judgeC('${esc(c.id)}',true)">✅ ${T("Approve", "موافقة")}</button><button class="btn ghost" onclick="judgeC('${esc(c.id)}',false)">${T("Refuse", "رفض")}</button></div></div>`).join("") : `<div class="card">${no}</div>`}`; popPhotos($("#clist"));
+}
+async function judge(id, decision) { const note = decision === "reject" ? prompt(T("What is it? The visitor sees this. (optional)", "ما هو؟ سيرى الزائر هذا. (اختياري)")) : ""; if (note === null) return; try { await api("a.review", { id, decision, note }); toast("✓"); } catch (e) { toast(errT(e.message)); } showChecks(); }
+async function judgeC(id, ok) { const note = ok ? "" : prompt(T("Reason for the visitor:", "السبب للزائر:")); if (note === null) return; try { const r = await api("a.collectReview", { id, ok, note }); toast("✓" + (r.points ? ` +${r.points} ⭐` : "")); } catch (e) { toast(errT(e.message)); } showChecks(); }
+let doneFor = null, donePhoto = null;
+function solveSheet(id) { doneFor = id; donePhoto = null; const a = alerts.find(x => x.id === id); main.innerHTML = sub("✅ " + T("Solve the case", "حل الحالة")) + `<div class="card"><b>${esc(a.ref)} · ${esc(catN(a.category, a.title))}</b><label for="dn">${T("What did you do?", "ماذا فعلت؟")}</label><input id="dn" maxlength="200" placeholder="${T("e.g. glass removed, sand raked", "مثال: أُزيل الزجاج ومُشّط الرمل")}"><img id="dimg" class="photo hidden" alt=""><button class="btn ghost" onclick="doneShot()">📷 ${T("Photo after (optional)", "صورة بعد الحل (اختياري)")}</button><button class="btn teal" onclick="setStatus('${id}','done')">✅ ${T("Mark as solved", "تعليم كمحلول")}</button><button class="btn ghost" onclick="showAlerts()">${T("Back", "رجوع")}</button></div>`; view = "solve"; }
+async function doneShot() { try { donePhoto = await shrink(await pickPhoto()); $("#dimg").src = donePhoto; $("#dimg").classList.remove("hidden"); } catch {} }
 async function setStatus(id, st) {
-  if (st === "done" && !confirm(T("Mark this alert as solved?", "تعليم التنبيه كمحلول؟"))) return;
-  try { const r = await api("s.status", { id, status: st });
-    toast((st === "done" ? "✅ " + T("Solved", "تم الحل") : "🏃 " + T("On your way", "في الطريق")) + (r.points ? ` · +${r.points} ⭐ ${T("to the visitor", "للزائر")}` : ""), 3500); await loadAlerts(true); } catch (e) { toast(errT(e.message)); }
+  try { const r = await api("s.status", { id, status: st, ...(st === "done" && doneFor === id ? { note: $("#dn") ? $("#dn").value : "", ...(donePhoto ? { photo: donePhoto } : {}) } : {}) });
+    toast((st === "done" ? "✅ " + T("Solved", "تم الحل") : "🏃 " + T("On your way", "في الطريق")) + (r.points ? ` · +${r.points} ⭐ ${T("to the visitor", "للزائر")}` : ""), 3500); if (st === "done") { doneFor = null; showAlerts(); } else await loadAlerts(true); } catch (e) { toast(errT(e.message)); }
 }
 
 // ================= 3) REPORT TO THE ENVIRONMENT AGENCY =================
@@ -1230,7 +1287,7 @@ async function showAgency(id) {
   popPhotos(main);
 }
 async function delReport(id) {
-  if (!confirm(T("Remove this reported case? It will disappear for all guards.", "إزالة هذه الحالة؟ ستختفي عند جميع الحراس."))) return;
+  if (!confirm(T("Remove this reported case? It disappears for all guards; the record of who removed it stays.", "إزالة هذه الحالة؟ ستختفي عند جميع الحراس ويبقى السجل."))) return;
   try { await api("a.reportDelete", { id }); toast("🗑️ " + T("Removed", "تمت الإزالة"));
     alerts = alerts.filter(a => a.id !== id); if (mapData) mapData.reports = (mapData.reports || []).filter(r => r.id !== id);
     view === "map" ? (drawMap(), drawFeed()) : view === "alerts" ? drawAlerts() : null; } catch (e) { toast(errT(e.message)); }

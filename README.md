@@ -1,12 +1,12 @@
 # Save My Beach – full system
 
 Save My Beach keeps beaches clean and protects marine life with **no sensors on the beach**: beach visitors are the
-detectors and **Groq AI** analyses every photo they send.
+detectors and **Groq AI** looks at every photo they send. Fixed safety rules on the server decide what may be picked up.
 
 - **Visitors** photograph trash, endangered marine animals, oil or other hazards. If it is safe, the app shows how to
   pick it up and leads them to the nearest geotagged bin. Clean-ups earn points; 50 points = 50% off a drink.
 - **Beach guards** get the unsafe cases as alerts with photo and location, and geotag the bins.
-- **The municipality** sees high-level alerts with their location, and visitor clean-ups as totals per beach.
+- **The municipality** sees danger reports with their place, clean-ups as totals, repeated places, advice, costs and PDF/CSV reports.
 
 University of Dubai · Tatweer Hackathon
 
@@ -32,6 +32,8 @@ Beaches face three problems:
 | Visitor app (scan the poster QR) | https://savemybeach.onrender.com |
 | Beach guard app (demo code: `2026`) | https://savemybeach3.onrender.com |
 | Municipality dashboard (demo: `municipality-demo` / `mamzar2026`) | https://savemybeach-municipality.onrender.com |
+
+These addresses show the old version until you deploy the files of this repository. After that, add `?demo=1` to any app's address to open the **Al Dhafra demonstration** (invented example data, kept apart from real records).
 
 ## What is in this repository
 
@@ -88,7 +90,8 @@ You need free accounts on: **GitHub**, **Render.com**, **Cloudflare**, **Firebas
 Optional settings: `AI_MODE` (`smart` default, `trained`, `groq`), `VISION_MODEL`, `TEXT_MODEL`, `VERIFY_MODEL`
 (Groq model names), `DEMO_CODE` (guard demo code, default `2026`, `off` to disable), `DEMO_GUARD_REAL` (`off` = guard
 demo is view-only), `TRIAL_OFFER` (`off` hides the 50% poster offer), `MUNI_DEMO` (`off` closes the municipality demo),
-`VISITOR_DEMO` (`on` opens a demo visitor account; off by default).
+`DEMO_MODE` (`off` closes the demonstration), `RETENTION_DAYS` (delete old photos; not set = keep everything). `DEMO_GUARD_REAL` is now
+**off** by default, so the public code `2026` can no longer touch real alerts. 
 
 ### Step 4 – The three web apps (Render), same steps for each
 1. Fork or copy this repository to your GitHub.
@@ -122,10 +125,13 @@ demo is view-only), `TRIAL_OFFER` (`off` hides the 50% poster offer), `MUNI_DEMO
 
 ## Privacy and safety
 - Visitors give only a username and password. Guards never see who reported a case.
-- The municipality sees clean-ups only as totals: no names and no clean-up locations.
+- The municipality sees clean-ups as totals. On the map, clean-ups appear only as 100 m squares where at least 3 different
+  people took part. No names.
 - Firebase is locked: only the Worker, with the service-account key, can read or write data.
 - Never put `FIREBASE_SA`, `GROQ_API_KEY` or any code in GitHub.
 
+## Tested
+Automatic tests with a fake database and scripted AI answers cover safety rules, repeated photos, points, vouchers, guard cases and permissions. The accuracy of the photo AI on beach photos has not been measured yet. Real field test: two clean-ups at Al Mamzar Beach.
+
 ## Future work
-IoT fill-level sensors in the bins, so the AI sends each visitor to a bin that is both near and not full, and gives
-points only for that bin.
+Accuracy test of the photo AI, an 8-week pilot that counts litter per 100 metres, and optional fill-level sensors in bins.
