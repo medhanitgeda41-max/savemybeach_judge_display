@@ -656,7 +656,7 @@ function showHome() {
   const q = queue.get().length;
   main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
     <div class="txt"><h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
-    <ol>${[["Take a photo of litter, a sea animal in trouble, or anything unsafe", "صوّر المخلفات أو حيواناً بحرياً في خطر أو أي شيء خطير"], ["If it is safe, drop it in a bin. If not, the beach guards take over", "إذا كان آمناً ضعه في الحاوية، وإلا يتولى حراس الشاطئ الأمر"], ["Earn rewards and discounts", "اكسب المكافآت والخصومات"]].map(x => `<li>${L(...x)}</li>`).join("")}</ol></div>
+    <ol>${[["Take a photo of litter, a sea animal in trouble, or anything unsafe", "صوّر المخلفات أو حيواناً بحرياً في خطر أو أي شيء خطير"], ["If the litter is safe, drop it in a bin. If not, the beach guards take over", "إذا كانت المخلفات آمنة ضعها في الحاوية، وإلا يتولى حراس الشاطئ الأمر"], ["Earn rewards and discounts", "اكسب المكافآت والخصومات"]].map(x => `<li>${L(...x)}</li>`).join("")}</ol></div>
     <button class="btn camera" onclick="startPhoto()">📷 ${L("Take a photo", "التقط صورة")}</button>
   </section>
   ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : IS_IOS && !navigator.standalone && locState !== "granted" ? `<div class="openbar"><button class="btn ghost" onclick="openSafari()">📱 ${L("iPhone? Open in Safari", "آيفون؟ افتح في Safari")}</button></div>` : ""}
