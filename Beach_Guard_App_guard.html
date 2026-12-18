@@ -675,8 +675,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
-.fillrow{display:flex;align-items:center;gap:10px;margin:4px 0 8px;font-size:14px} .fillbar{flex:1;height:10px;border-radius:99px;background:#E1EAEA;overflow:hidden} .fillbar i{display:block;height:100%;border-radius:99px} .fillbar i.g{background:#2F8F5B} .fillbar i.o{background:#E08A1E} .fillbar i.r{background:var(--red)}
-.lvls{display:grid;grid-template-columns:repeat(5,1fr);gap:6px} .lvls button{border:1.5px solid var(--soft);background:#fff;color:var(--dark);border-radius:10px;min-height:44px;padding:8px 2px;font:600 13.5px inherit;font-family:inherit;cursor:pointer}
+.soon{background:#EAF6F3;color:#14584D;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+.fillrow{display:flex;align-items:center;gap:12px;margin:6px 0} .fillrow b{flex:none;min-width:50px;text-align:center;font-size:17px;color:var(--dark)} .fillrow .btn{flex:none;width:auto;margin:0}
+.fillrow input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:auto;height:28px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;--c:#8AA4AC} .fillrow input.g{--c:#2F8F5B} .fillrow input.o{--c:#E08A1E} .fillrow input.r{--c:#C8362C}
+.fillrow input::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--c) var(--v),#E1EAEA var(--v))} [dir=rtl] .fillrow input::-webkit-slider-runnable-track{background:linear-gradient(270deg,var(--c) var(--v),#E1EAEA var(--v))}
+.fillrow input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.fillrow input::-moz-range-track{height:12px;border-radius:99px;background:#E1EAEA} .fillrow input::-moz-range-progress{height:12px;border-radius:99px;background:var(--c)} .fillrow input::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#fff;border:3px solid var(--c)}
 </style>
 <style>
 :root{--dark:#0E2A36;--teal:#167A6B;--coral:#F08A4B;--coral-d:#B4531A;--light:#F7FBFA;--body:#3C5560;--soft:#D3E4E2;--red:#C8362C;--amber:#D98A1A;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -1108,7 +1112,7 @@ function focusMk(k) {
 let binPhoto = null, bins = [];
 async function showBins() {
   view = "bins"; startGps(); binPhoto = null;
-  main.innerHTML = sub("🗑️ " + T("Bins", "الحاويات")) + `<div class="card"><h3>${T("How full is each bin?", "ما مدى امتلاء كل حاوية؟")}</h3><p class="muted">${T("Check every 2 hours. Visitors are sent to a close bin with space.", "افحصها كل ساعتين. يُوجَّه الزوار إلى حاوية قريبة فيها مساحة.")}</p><div id="binList"><p class="muted">⏳</p></div></div>
+  main.innerHTML = sub("🗑️ " + T("Bins", "الحاويات")) + `<div class="card"><h3>${T("Bin fill level", "مستوى امتلاء الحاويات")}</h3><p class="muted">${T("Set the level every 2 hours. Visitors are sent to a close bin with space.", "حدد المستوى كل ساعتين. يُوجَّه الزوار إلى حاوية قريبة فيها مساحة.")}</p><p class="soon">📡 ${T("In the future, automatic sensors will measure the fill level.", "في المستقبل ستقيس أجهزة استشعار تلقائية مستوى الامتلاء.")}</p><div id="binList"><p class="muted">⏳</p></div></div>
     <div class="card"><details ontoggle="gpsUI()"><summary style="cursor:pointer;font-weight:700;padding:6px 0">📍 ${T("Add a new bin", "إضافة حاوية جديدة")}</summary>
       <p>📍 ${T("Stand next to a permanent bin.", "قف بجانب حاوية ثابتة.")}</p>
       <div class="gps"><div class="dot" id="gpsDot"></div><div><b id="gpsTxt">⏳</b><br><span class="muted">🟢 = ${T("ready", "جاهز")}</span></div></div>
@@ -1125,8 +1129,7 @@ async function loadBins() {
   const Ls = $("#binList"); if (!Ls) return;
   Ls.innerHTML = bins.length ? bins.map(b => `<div class="item"><img class="thumb" data-k="bin_${esc(b.id)}" alt=""><div><b>${esc(b.name)}</b><br><span class="muted">${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}${here ? " · " + fmtD(dist(here.lat, here.lng, b.lat, b.lng)) : ""}</span></div>
     <a class="btn ghost sm" href="${mapsDir(b.lat, b.lng)}" target="_blank" rel="noopener" aria-label="${T("Directions", "الاتجاهات")}">🧭</a><button class="btn ghost sm" aria-label="${T("Remove", "إزالة")}" onclick="delBin('${esc(b.id)}')">✖</button></div>
-    <div class="fillrow"><div class="fillbar"><i class="${fillCls(b.fill)}" style="width:${b.fill ?? 0}%"></i></div><b>${b.fill == null ? T("Not checked", "لم تُفحص") : b.fill + "%"}</b></div>
-    <div class="lvls" role="group" aria-label="${T("How full is", "مستوى امتلاء")} ${esc(b.name)}">${LVLS.map(([v, en, ar]) => `<button onclick="setLevel('${esc(b.id)}',${v})">${T(en, ar)}</button>`).join("")}</div>
+    <div class="fillrow"><input type="range" class="${fillCls(b.fill)}" id="lv_${esc(b.id)}" min="0" max="100" step="5" value="${b.fill ?? 0}" style="--v:${b.fill ?? 0}%" aria-label="${T("Fill level of", "مستوى امتلاء")} ${esc(b.name)}" oninput="lvMove(this,'${esc(b.id)}')"><b id="lt_${esc(b.id)}">${b.fill == null ? "– %" : b.fill + "%"}</b><button class="btn teal sm" onclick="setLevel('${esc(b.id)}',+$('#lv_${esc(b.id)}').value)">${T("Save", "حفظ")}</button></div>
     <p class="${b.due ? "flag" : "muted"}" style="margin:6px 0 18px">${b.levelAt ? (b.due ? T("Check it again", "افحصها مرة أخرى") + " · " : "") + T("Last check", "آخر فحص") + ": " + ago(b.levelAt) : T("Please check this bin", "يرجى فحص هذه الحاوية")}</p>`).join("") : `<p class='muted'>${T("No bins yet.", "لا توجد حاويات بعد.")}</p>`;
   popPhotos(Ls);
 }
@@ -1143,8 +1146,8 @@ async function saveBin() {
   } catch (e) { toast(errT(e.message)); } finally { gpsUI(); }
 }
 
-const LVLS = [[0, "Empty", "فارغة"], [25, "Low", "قليل"], [50, "Half", "نصف"], [75, "High", "كثير"], [100, "Full", "ممتلئة"]];
 const fillCls = f => f == null ? "" : f >= 90 ? "r" : f >= 60 ? "o" : "g";
+function lvMove(e, id) { e.style.setProperty("--v", e.value + "%"); e.className = fillCls(+e.value); $("#lt_" + id).textContent = e.value + "%"; }
 async function setLevel(id, level) { try { const r = await api("a.binUpdate", { id, level }); if (r.level == null) throw new Error("bad"); toast("✓ " + T("Saved", "تم الحفظ")); loadBins(); } catch (e) { toast(errT(e.message), 4000); } }
 async function delBin(id) { if (!confirm(T("Remove this bin?", "إزالة هذه الحاوية؟"))) return; try { await api("a.binRemove", { id }); toast("✓"); loadBins(); } catch (e) { toast(errT(e.message)); } }
 
