@@ -12,7 +12,6 @@
 //   VISION_MODEL    (Text, optional) a Groq model that reads images (see console.groq.com/docs/vision)
 //   GUARD_CODE      (Secret)  pass code guards type to register     MUNI_CODE (Secret) the same for municipality staff
 //   DEMO_MODE       (Text, optional) "off" closes every demonstration login. Demo data lives only under /demo in the database.
-//   DEMO_GUARD_REAL (Text, optional) "on" lets the PUBLIC demo guard code work on real alerts (trial only). Default: off.
 //   VISION_TIMEOUT_MS, DUP_HASH, DUP_MATCH, PHONE_MIN (Text, optional) tuning, see docs/DEPLOYMENT_GUIDE.md
 //   RETENTION_DAYS  (Text, optional) delete photos and round locations older than this many days. Not set = nothing is deleted.
 //   AI_MODE         (Text, optional) which AI is used when the person has not picked one in the app:
@@ -948,7 +947,7 @@ A["u.signin"] = async (env, b) => {
 
 A["g.signup"] = async (env, b) => {
   const code = env.GUARD_CODE || env.ADMIN_CODE, l = await getLock(env, "gsignup");
-  if (!code || !safeEq(String(b.code || ""), code)) { await failed(env, "gsignup", l); throw new ApiError(403, "passcode"); }
+  if (!code || code === demoCode(env) || !safeEq(String(b.code || ""), code)) { await failed(env, "gsignup", l); throw new ApiError(403, "passcode"); }
   const user = UNAME(b.user), pass = String(b.pass || ""), name = str(b.name, 40);
   if (!name) throw bad("name");
   if (!okName(user)) throw bad("uname");
@@ -1124,17 +1123,15 @@ A["a.login"] = async (env, b) => {
 const demoCode = env => (env.DEMO_CODE || "2026") === "off" ? "" : (env.DEMO_CODE || "2026");
 A["s.login"] = async (env, b) => {
   const l = await getLock(env, "sguard"), code = env.GUARD_CODE || env.ADMIN_CODE, given = String(b.code || "");
+  const dc = demoCode(env);                                    // checked first: the demo code is public, so it stays view-only even if GUARD_CODE is the same
+  if (dc && safeEq(given, dc)) return { token: await makeToken(env, "a", "demo", 1), demo: true };
   if (code && safeEq(given, code)) return { token: await makeToken(env, "a", "guardcode", 7) };   // the real guard: stays logged in 7 days. Not an admin.
-  const dc = demoCode(env);
-  if (dc && safeEq(given, dc)) return demoActsReal(env) ? { token: await makeToken(env, "a", "demo", 1), demo: true } : A["demo.start"](env, { role: "guard" });   // demo code -> the demonstration space
   await failed(env, "sguard", l); throw new ApiError(403, "login");
 };
 // everything a demo account may NOT do (it can still read alerts, the map, photos, bins and discounts)
 const DEMO_BLOCKED = new Set(["a.area", "a.aiTest", "a.override", "a.guardAdd", "a.guardInvite", "a.guardRemove", "a.binAdd", "a.binImportGov", "a.binClearGov", "a.binRemove",
-  "a.offerAdd", "a.offerEdit", "a.offerRemove", "a.review", "a.collectReview", "a.binUpdate", "a.binQr", "a.beachAdd", "a.beachRemove"]);   // demo can also use the discount assistant
-// The demo code is printed in the app and the README, so anyone can use it. It therefore opens the demonstration space (/demo) only.
-// For a supervised trial you can set DEMO_GUARD_REAL = on: then the demo code works on REAL alerts again. Turn it off afterwards.
-const demoActsReal = env => String(env.DEMO_GUARD_REAL || "off").toLowerCase() !== "off";
+  "a.offerAdd", "a.offerEdit", "a.offerRemove", "a.review", "a.collectReview", "a.binUpdate", "a.binQr", "a.beachAdd", "a.beachRemove", "s.step", "s.status", "a.reportDelete", "a.offerSave"]);   // demo can also use the discount assistant
+// The demo code is printed in the app and the README, so anyone can use it. It therefore only shows things and changes nothing.
 function isDemoToken(req) {
   try { const p = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").split(".")[0]; return JSON.parse(new TextDecoder().decode(fromB64u(p))).id === "demo"; } catch { return false; }
 }
@@ -1208,7 +1205,7 @@ A["s.alerts"] = async (env, b, req) => {
 A["a.reportDelete"] = async (env, b, req) => {                // a guard removes a reported case (fake, duplicate, test or no longer needed)
   await adminOf(env, req);
   const rid = KEY(b.id), r = await fb(env, `reports/${rid}`); if (!r) throw bad("noreport");
-  if (isDemoToken(req) && !r.demo && !demoActsReal(env)) throw new ApiError(403, "demo");       // the demo guard can remove demo reports only
+  if (isDemoToken(req) && !r.demo) throw new ApiError(403, "demo");       // the demo guard can remove demo reports only
   const me = await adminOf(env, req);                          // the case is hidden, not erased: the history and who removed it stay
   await fbMulti(env, { ...casePatch(rid, { status: "removed", removedAt: Date.now(), ...logCase(nameOf(me), "removed", str(b.note, 200)) }) }); await audit(env, nameOf(me), "case.remove", rid);
   return {};
@@ -1216,7 +1213,7 @@ A["a.reportDelete"] = async (env, b, req) => {                // a guard removes
 A["s.status"] = async (env, b, req) => {                      // on my way / solved / sent to the environment agency
   const me = await adminOf(env, req);
   const rid = KEY(b.id), r = await fb(env, `reports/${rid}`); if (!r) throw bad("noreport");
-  if (isDemoToken(req) && !r.demo && !demoActsReal(env)) throw new ApiError(403, "demo");      // the demo guard can work on demo reports only
+  if (isDemoToken(req) && !r.demo) throw new ApiError(403, "demo");      // the demo guard can work on demo reports only
   // the reporter earns points when a guard confirms the report: +10 when a guard is on the way, the rest when it is solved
   const paidOk = r.uid && (!r.demo || r.uid === "udemo");                // gallery demo photos from normal accounts earn nothing
   const total = r.category === "trapped_animal" ? 50 : 30;

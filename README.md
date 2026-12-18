@@ -6,7 +6,7 @@ detectors and **Groq AI** looks at every photo they send. Fixed safety rules on 
 - **Visitors** photograph trash, endangered marine animals, oil or other hazards. If it is safe, the app shows how to
   pick it up and leads them to the nearest geotagged bin. Clean-ups earn points; 50 points = 50% off a drink.
 - **Beach guards** get the unsafe cases as alerts with photo and location, and geotag the bins.
-- **The municipality** sees danger reports with their place, clean-ups as totals, repeated places, advice, costs and PDF/CSV reports.
+- **The municipality** sees danger alerts with their location and visitor clean-ups as totals.
 
 University of Dubai · Tatweer Hackathon
 
@@ -33,7 +33,7 @@ Beaches face three problems:
 | Beach guard app (demo code: `2026`) | https://savemybeach3.onrender.com |
 | Municipality dashboard (demo: `municipality-demo` / `mamzar2026`) | https://savemybeach-municipality.onrender.com |
 
-These addresses show the old version until you deploy the files of this repository. After that, add `?demo=1` to any app's address to open the **Al Dhafra demonstration** (invented example data, kept apart from real records).
+The demo logins are view only.
 
 ## What is in this repository
 
@@ -88,10 +88,8 @@ You need free accounts on: **GitHub**, **Render.com**, **Cloudflare**, **Firebas
    Copy this address.
 
 Optional settings: `AI_MODE` (`smart` default, `trained`, `groq`), `VISION_MODEL`, `TEXT_MODEL`, `VERIFY_MODEL`
-(Groq model names), `DEMO_CODE` (guard demo code, default `2026`, `off` to disable), `DEMO_GUARD_REAL` (`off` = guard
-demo is view-only), `TRIAL_OFFER` (`off` hides the 50% poster offer), `MUNI_DEMO` (`off` closes the municipality demo),
-`DEMO_MODE` (`off` closes the demonstration), `RETENTION_DAYS` (delete old photos; not set = keep everything). `DEMO_GUARD_REAL` is now
-**off** by default, so the public code `2026` can no longer touch real alerts. 
+(Groq model names), `DEMO_CODE` (guard demo code, default `2026`, `off` to disable), `TRIAL_OFFER` (`off` hides the 50% poster offer), `MUNI_DEMO` (`off` closes the municipality demo),
+`RETENTION_DAYS` (delete old photos; not set = keep everything). The public guard code `2026` is view only. Never use `2026` as `GUARD_CODE`.
 
 ### Step 4 – The three web apps (Render), same steps for each
 1. Fork or copy this repository to your GitHub.
@@ -125,8 +123,7 @@ demo is view-only), `TRIAL_OFFER` (`off` hides the 50% poster offer), `MUNI_DEMO
 
 ## Privacy and safety
 - Visitors give only a username and password. Guards never see who reported a case.
-- The municipality sees clean-ups as totals. On the map, clean-ups appear only as 100 m squares where at least 3 different
-  people took part. No names.
+- The municipality sees clean-ups as totals only. No names.
 - Firebase is locked: only the Worker, with the service-account key, can read or write data.
 - Never put `FIREBASE_SA`, `GROQ_API_KEY` or any code in GitHub.
 

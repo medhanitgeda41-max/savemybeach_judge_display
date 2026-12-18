@@ -280,15 +280,10 @@ nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--
 .demoacc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border:1.5px dashed var(--soft);border-radius:12px;font-size:14px}
 
 .qrrow{margin-bottom:8px} .qrrow .btn{margin-top:0}
-.demobar{background:#FFC93C;color:#10282E;text-align:center;font-weight:700;font-size:13.5px;padding:8px 12px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
-.demobar button{border:1.5px solid #10282E;background:transparent;border-radius:8px;font:inherit;padding:4px 10px;cursor:pointer;color:#10282E;min-height:32px}
-.dangerbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:#fff;border:2px solid var(--red);border-radius:14px;padding:14px 16px;margin-bottom:14px;font:600 16px inherit;font-family:inherit;color:var(--dark);cursor:pointer}
-.dangerbtn small{display:block;font-weight:400;font-size:13.5px;color:var(--body);margin-top:2px} .dangerbtn .ic{width:28px;height:28px}
 .check{display:flex;gap:12px;align-items:flex-start;background:#FFF8E6;border:1.5px solid #E5C469;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px;font-weight:500;color:var(--dark);line-height:1.4;cursor:pointer}
 .check input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--teal)}
 .kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px} .kinds button{background:#fff;border:1.5px solid var(--soft);border-radius:12px;padding:14px 10px;font:600 14.5px inherit;font-family:inherit;color:var(--dark);cursor:pointer;min-height:64px;text-align:start} .kinds button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#FFF5F3}
 .wrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;border-top:1px solid #E5EFEE;padding-top:14px;text-align:center} .wrow b{display:block;font-size:20px;font-family:"Reem Kufi","Readex Pro",sans-serif} .wrow span{font-size:12.5px;color:var(--body)}
-.prog{display:flex;gap:4px;margin:12px 0 6px} .prog i{flex:1;height:6px;border-radius:3px;background:#E1EAEA} .prog i.on{background:var(--teal)}
 .stg{display:inline-block;font-size:12.5px;font-weight:600;border-radius:6px;padding:3px 8px;background:#EEF4F2;color:var(--dark)} .stg.wait{background:#FCEBD2;color:#6E3F04} .stg.ok{background:#DDF2EC;color:#14584D} .stg.no{background:#F1F1EF;color:#4A4A48}
 .linkbtn{border:0;background:none;color:var(--teal);font:600 15px inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
 .locbox:focus{outline:none} .b-high{color:#6E3F04} nav.tabs button{color:#566D74}
@@ -304,7 +299,6 @@ nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--
   <button class="lang" id="langBtn" onclick="toggleLang()" aria-label="Language">ع</button>
   <button class="pill" id="hdrPill" style="border:0;color:#fff;font-family:inherit" onclick="userGo('mine')">⭐ 0</button>
 </header>
-<div id="demoBar"></div>
 
 <main id="main" aria-live="polite"></main>
 
@@ -356,7 +350,7 @@ function applyLang() {
   document.title = L("Save My Beach", "أنقذ شاطئي");
 }
 function toggleLang() {
-  LANG = LANG === "ar" ? "en" : "ar"; store.set("smb_lang", LANG); applyLang(); demoBar(); userTabs();
+  LANG = LANG === "ar" ? "en" : "ar"; store.set("smb_lang", LANG); applyLang(); userTabs();
   if (current) showAnalysisAgain(); else if (U.collect && U.tab === "home") showCollect(); else userGo(U.tab);
 }
 
@@ -404,16 +398,7 @@ Object.assign(ERR, {
   working: ["Still working on your last tap. Wait a moment.", "ما زلنا نعالج طلبك السابق. انتظر لحظة."], demooff: ["The demonstration is closed.", "العرض التجريبي مغلق."], slow: ["Too many requests. Wait a minute.", "طلبات كثيرة. انتظر دقيقة."], nobin: ["That bin no longer exists.", "هذه الحاوية لم تعد موجودة."] });
 const errText = e => ERR[e] ? L(ERR[e][0], ERR[e][1]) : L("Something went wrong", "حدث خطأ") + " (" + e + ")";
 
-// ---------- demonstration: example data for Al Dhafra, kept apart from real reports on the server ----------
-let DEMO = null; try { DEMO = JSON.parse(store.get("smb_demo") || "null"); } catch {}
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
-function demoBar() { $("#demoBar").innerHTML = DEMO ? `<div class="demobar"><span>${L("DEMONSTRATION: example data for Al Dhafra, not a real deployment", "عرض تجريبي: بيانات مثال للظفرة، وليس تشغيلاً فعلياً")}</span><button onclick="leaveDemo()">${L("Leave", "خروج")}</button></div>` : ""; }
-async function startDemo() {
-  try { const r = await api("demo.start", { role: "visitor" }); DEMO = { lat: r.spot.lat, lng: r.spot.lng }; store.set("smb_demo", JSON.stringify(DEMO)); U.token = r.token; store.set("smb_u", r.token); store.set("smb_acc", r.user); store.set("smb_collect", null); U.collect = null; U.home = null; lastLoc = null; binCache.set(null); demoBar(); await loadHome(); userGo("home"); }
-  catch (e) { toast(errText(e.message), 4000); }
-}
-function leaveDemo() { DEMO = null; for (const k of ["smb_demo", "smb_u", "smb_acc", "smb_collect", "smb_queue", "smb_bins"]) store.set(k, null); U.token = null; U.home = null; U.collect = null; current = null; stopWatch(); demoBar(); $("#hdrPill").textContent = "⭐ 0"; showGate(); }
-
 const aiChoice = () => "groq";       // online: the Groq vision AI checks every photo; offline: our trained model on the phone
 async function api(action, data = {}, token) {
   let r;
@@ -461,7 +446,6 @@ async function copyLink(btn) { try { await navigator.clipboard.writeText(locatio
 // ---------- location ----------
 let lastLoc = null, locState = "unknown";
 function getLocation(timeout = 12000) {
-  if (DEMO) { lastLoc = { lat: DEMO.lat, lng: DEMO.lng, acc: 8, t: Date.now() }; locState = "granted"; return Promise.resolve(lastLoc); }        // simulated position, only in the demonstration
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej(new Error("location"));
     navigator.geolocation.getCurrentPosition(p => { lastLoc = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; locState = "granted"; locBanner(); refreshBins(lastLoc); res(lastLoc); },
@@ -484,7 +468,6 @@ function iosSafariFirst() {
   });
 }
 async function askLocationAtStart() {
-  if (DEMO) return;
   if (IOS_ASK()) await iosSafariFirst();
   else if (IN_APP && !IS_IOS && store.get("smb_app_ok") !== "1") {      // Instagram, WhatsApp, TikTok... on Android: open in Chrome first
     showOpenBrowser(L("Please open this page in Chrome. Chrome can share your location in one tap, so the guard knows where to go.", "افتح هذه الصفحة في Chrome. يشارك Chrome موقعك بلمسة واحدة حتى يعرف الحارس أين يذهب."));
@@ -679,7 +662,6 @@ function showHome() {
   <div id="locbar" class="card hidden" style="border-inline-start:4px solid var(--red);cursor:pointer" onclick="showLocAsk()"><b>📍 ${L("Tap to allow location", "اضغط للسماح بالموقع")}</b></div>
   ${!navigator.onLine ? `<div class="card" style="border-inline-start:4px solid var(--amber)"><b>📴 ${L("You are offline", "أنت بدون إنترنت")}</b><p class="muted" style="margin:4px 0 0">${L("Photos are saved and checked when you are back online. Urgent danger? Tell the beach staff directly.", "تُحفظ الصور وتُفحص عند عودة الاتصال. خطر عاجل؟ أخبر موظفي الشاطئ مباشرة.")}</p></div>` : ""}
   ${q ? `<div class="card" style="border-inline-start:4px solid var(--teal)"><b>📨 ${q} ${L("on this phone, NOT sent yet", "على هذا الهاتف، لم يُرسل بعد")}</b></div>` : ""}
-  <button class="dangerbtn" onclick="showDanger()"><span>🚨</span><span style="flex:1">${L("Report a danger", "أبلغ عن خطر")}<small>${L("Glass, needles, oil, an animal in trouble. No photo needed.", "زجاج أو إبر أو زيت أو حيوان في خطر. لا حاجة لصورة.")}</small></span></button>
   <div class="how">
     <div class="danger"><b>🚨 ${L("Dangerous", "خطير")}</b><span>${L("Endangered marine life, oil, nets or drums go straight to the beach guard.", "الكائنات البحرية المهددة والزيت والشباك والبراميل تُرسل مباشرة إلى حارس الشاطئ.")}</span></div>
     <div class="small"><b>♻️ ${L("Small litter", "نفايات صغيرة")}</b><span>${L("Photo first. If the app says it is ordinary litter, put it in a bin and earn points.", "صوّرها أولاً. إذا كانت نفايات عادية ضعها في الحاوية واكسب النقاط.")}</span></div>
@@ -771,8 +753,8 @@ function showRetake(q, photo) {
 let busy = false, demoPhoto = false;
 async function startPhoto(gallery) {
   if (busy) return;
-  let file; try { file = await pickPhoto(!!gallery || (DEMO && !IS_PHONE)); } catch { return; }
-  demoPhoto = !!gallery && !DEMO;
+  let file; try { file = await pickPhoto(!!gallery); } catch { return; }
+  demoPhoto = !!gallery;
   busy = true;
   main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>${L("Checking…", "جارٍ الفحص…")}</h2>
     <div class="flow"><div class="on" id="s1"><span>🤖</span>${L("AI", "الذكاء")}</div><em>›</em><div id="s2"><span>📍</span>${L("Location", "الموقع")}</div><em>›</em><div id="s3"><span>⚖️</span>${L("Danger", "الخطورة")}</div></div></div>`;
@@ -787,7 +769,7 @@ async function startPhoto(gallery) {
     phone.beach = bs; phone.ood = bs != null && modelMeta.oodThreshold != null && bs < modelMeta.oodThreshold;
     if (loc === "denied") throw new Error("locdenied");
     $("#s1").className = "ok"; $("#s2").className = loc ? "ok" : ""; $("#s3").className = "on";
-    const item = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ood: phone.ood, beach: phone.beach, takenAt, ...(loc || {}), time: Date.now(), idem: newKey(), ...(demoPhoto ? { demo: true } : {}), ...(DEMO ? { takenAt: null } : {}) };
+    const item = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ood: phone.ood, beach: phone.beach, takenAt, ...(loc || {}), time: Date.now(), idem: newKey(), ...(demoPhoto ? { demo: true } : {}) };
     if (!navigator.onLine) { if (demoPhoto) throw new Error("demooffline"); return showOffline(item, phone); }
     let r;
     try { r = await api("analyze", item, await userToken()); }
@@ -948,7 +930,7 @@ const WASTE = { plastic_bottle: ["Plastic bottle", "زجاجة بلاستيكي�
   wildlife: ["Wildlife", "حياة فطرية"], dead_marine_animal: ["Dead marine animal", "كائن بحري نافق"], mixed_waste: ["Mixed litter", "نفايات متنوعة"], unidentifiable: ["Not certain", "غير مؤكد"], natural_debris: ["Natural debris", "مخلفات طبيعية"], seaweed: ["Seaweed", "أعشاب بحرية"], seashells: ["Shells", "أصداف"] };
 const wasteTxt = k => WASTE[k] ? L(...WASTE[k]) : "";
 // the person confirms what they can see with their own eyes; until then the button stays off
-const confirmBox = btn => `<label class="check"><input type="checkbox" id="seen" onchange="$('#${btn}').disabled=!this.checked"><span>${L("I can clearly see it is only a bottle, can, cup, bag or wrapper. There is no glass, needle, hook, battery, liquid or animal, and the place is safe to reach.", "أرى بوضوح أنها فقط زجاجة بلاستيكية أو علبة أو كوب أو كيس أو غلاف. لا يوجد زجاج أو إبرة أو صنارة أو بطارية أو سائل أو حيوان، والمكان آمن للوصول.")}</span></label>`;
+const confirmBox = btn => `<label class="check"><input type="checkbox" id="seen" onchange="$('#${btn}').disabled=!this.checked"><span>${L("It is only litter: no glass, needles, hooks, batteries, liquid or animals.", "إنها نفايات فقط: لا زجاج ولا إبر ولا صنارات ولا بطاريات ولا سوائل ولا حيوانات.")}</span></label>`;
 let current = null;
 function analysisDetails(c, phone) {        // hidden for the trial: people see only what to do
   return "";
@@ -1056,7 +1038,7 @@ function showCollect() {
   main.innerHTML = `
   <div class="card">
     <span class="badge b-ok">♻️ ${L("CLEAN-UP", "تنظيف")}</span>
-    <div class="prog" role="img" aria-label="${L("Step 2 of 4", "الخطوة 2 من 4")}"><i class="on"></i><i class="on"></i><i></i><i></i></div><h2 style="margin-top:10px">${C.count ? "🥤 × " + C.count : "🥤"} → ${C.offline ? "⭐ " + L("when online", "عند الاتصال") : C.pendingReview ? "⭐ " + L("after a check", "بعد التحقق") : "+" + C.points + " ⭐"}</h2>
+    <h2 style="margin-top:10px">${C.count ? "🥤 × " + C.count : "🥤"} → ${C.offline ? "⭐ " + L("when online", "عند الاتصال") : C.pendingReview ? "⭐ " + L("after a check", "بعد التحقق") : "+" + C.points + " ⭐"}</h2>
     ${C.offline ? `<p class="muted">📴 ${L("Saved on your phone", "محفوظ على هاتفك")}</p>` : ""}
     ${C.photo ? `<img class="photo" src="${C.photo}" alt="" style="max-height:200px">` : ""}
     <div class="flow"><div class="ok"><span>📷</span>✓</div><em>›</em><div class="on"><span>🚶</span>${L("Any bin", "أي حاوية")}</div><em>›</em><div><span>🗑️</span>${L("Photo", "صورة")}</div><em>›</em><div><span>⭐</span>${L("Points", "نقاط")}</div></div>
@@ -1074,11 +1056,9 @@ function showCollect() {
     ${isDemoUser() ? `<p class="muted">🎮 ${L("Demo account: you can finish anywhere, with any photo.", "حساب تجريبي: يمكنك الإنهاء من أي مكان وبأي صورة.")}</p>` : ""}
     <button class="btn teal" id="binBtn" onclick="finishCollect()" ${isDemoUser() ? "" : "disabled"}>📷 ${L("Photo of the trash in the bin", "صورة النفايات في الحاوية")}</button>
     <p class="muted" id="binHint">🔒 ${L("Unlocks at a bin", "يُفتح عند الحاوية")}</p>
-    ${DEMO ? `<label for="dpos">${L("Simulated position (demonstration only)", "موقع محاكى (للعرض فقط)")}</label><select id="dpos" onchange="demoPos(this.value)"><option value="start">${L("Where the litter was", "مكان النفايات")}</option><option value="bin">${L("At the bin", "عند الحاوية")}</option><option value="far">${L("2 km away from any bin", "على بعد 2 كم من أي حاوية")}</option></select>` : ""}
     ${C.offline ? "" : `<details class="info"><summary>${L("Location not working, or another problem?", "الموقع لا يعمل أو لديك مشكلة أخرى؟")}</summary>
       <p class="muted">${L("Put the litter in a bin, take the photo, and a person from the beach team checks it. Points are added after that.", "ضع النفايات في الحاوية والتقط الصورة وسيتحقق منها شخص من فريق الشاطئ. تُضاف النقاط بعد ذلك.")}</p><button class="btn ghost" onclick="finishCollect(true)">${L("Photo, and ask a person to check", "صورة وطلب تحقق من شخص")}</button>
-      <button class="btn ghost" onclick="clearedPhoto()">${C.cleared ? "✓ " : ""}${L("Optional: photo of the clean spot", "اختياري: صورة المكان بعد التنظيف")}</button>
-      ${bin && bin.id ? `<button class="btn ghost" onclick="binProblem('${esc(bin.id)}')">${L("This bin is full or broken", "هذه الحاوية ممتلئة أو معطلة")}</button>` : ""}</details>`}
+      </details>`}
     <button class="btn ghost" onclick="cancelCollect()">${L("Cancel", "إلغاء")}</button>
   </div>`;
   stopWatch();
@@ -1103,30 +1083,23 @@ function showCollect() {
     $("#binHint").textContent = weak ? `📡 ${L("Weak GPS", "إشارة ضعيفة")} (± ${Math.round(here.acc)} ${L("m", "م")})` : at ? "✅ " + L("You're at a bin!", "أنت عند الحاوية!") : "🔒 " + L("Unlocks at a bin", "يُفتح عند الحاوية");
     if (navigator.onLine) refreshBins(here);
   };
-  if (DEMO) here = { lat: DEMO.lat, lng: DEMO.lng, acc: 8 };
-  else if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(p => { here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; if (p.coords.heading != null && !isNaN(p.coords.heading)) heading = p.coords.heading; upd(); }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
+  if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(p => { here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; if (p.coords.heading != null && !isNaN(p.coords.heading)) heading = p.coords.heading; upd(); }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
   tick = setInterval(upd, 1000); upd();
 }
 
 const isDemoUser = () => !!(U.home && U.home.demoUser);
 // the sticker on a bin opens this app with ?bin=... : one more proof that the person stood there (valid for 15 minutes)
 function qrScan() { try { const q = JSON.parse(store.get("smb_qr") || "null"); return q && Date.now() - q.t < 15 * 60e3 ? q.q : null; } catch { return null; } }
-function demoPos(v) { const b = U.collect && U.collect.bins[0]; if (v === "bin" && b) { DEMO.lat = b.lat; DEMO.lng = b.lng; } else { DEMO.lat = 24.1016 + (v === "far" ? 0.02 : 0); DEMO.lng = 53.4839; } here = { lat: DEMO.lat, lng: DEMO.lng, acc: 8 }; }
-async function binProblem(id) { try { await api("u.binReport", { id, what: confirm(L("Press OK if the bin is FULL. Press Cancel if it is BROKEN.", "اضغط موافق إذا كانت ممتلئة، وإلغاء إذا كانت معطلة.")) ? "full" : "broken" }, await userToken()); toast("✓ " + L("Thank you, the team will check it", "شكراً، سيتحقق الفريق منها")); } catch (e) { toast(errText(e.message)); } }
-async function clearedPhoto() {
-  const C = U.collect; if (!C || busy) return; let f; try { f = await pickPhoto(DEMO && !IS_PHONE); } catch { return; } busy = true; toast(L("Checking…", "جارٍ الفحص…"));
-  try { const p = prepare(await fileToImage(f)), r = await api("collect.cleared", { cid: C.id, photo: p.data }, await userToken()); C.cleared = true; store.set("smb_collect", JSON.stringify({ ...C, photo: null })); toast(r.cleared.gone === "yes" ? "✓ " + L("Saved. The spot looks clean.", "تم الحفظ. يبدو المكان نظيفاً.") : L("Saved as extra evidence.", "تم الحفظ كدليل إضافي."), 4000); showCollect(); } catch (e) { toast(errText(e.message), 4000); } finally { busy = false; }
-}
 async function finishCollect(manual) {
   const C = U.collect; if (!C || busy) return;
-  let file; try { file = await pickPhoto(isDemoUser() || (DEMO && !IS_PHONE)); } catch { return; }
+  let file; try { file = await pickPhoto(isDemoUser()); } catch { return; }
   busy = true; stopWatch(); const manualOk = manual === true;
   main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>🤖 ${L("Same trash?", "نفس النفايات؟")}</h2></div>`;
   try {
     const p = prepare(await fileToImage(file));
     const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), isDemoUser() || manualOk ? getLocation(8000).catch(() => ({})) : getLocation(), photoTime(file)]);
     const sim = similarity(C.emb, await phoneFeatures(p.model));
-    const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: DEMO ? null : takenAt || Date.now(), ...loc, time: Date.now(), idem: newKey(), ...(manualOk ? { manual: true } : {}), ...(qrScan() ? { qr: qrScan() } : {}) };
+    const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: takenAt || Date.now(), ...loc, time: Date.now(), idem: newKey(), ...(manualOk ? { manual: true } : {}), ...(qrScan() ? { qr: qrScan() } : {}) };
     if (C.offline || !navigator.onLine) return saveDropForLater(C, drop);
     let r;
     try { r = await api("collect.finish", { cid: C.id, ...drop }, await userToken()); }
@@ -1160,7 +1133,7 @@ function saveDropForLater(C, drop) {
   busy = false;
 }
 async function cancelCollect() { const C = U.collect; endCollect(true); if (C && !C.offline) api("collect.cancel", { cid: C.id }, await userToken()).catch(() => {}); showHome(); }
-function endCollect() { stopWatch(); if (DEMO) { DEMO.lat = 24.1016; DEMO.lng = 53.4839; } U.collect = null; store.set("smb_collect", null); try { store.set("smb_qr", null); } catch {} }
+function endCollect() { stopWatch(); U.collect = null; store.set("smb_collect", null); try { store.set("smb_qr", null); } catch {} }
 
 // ----- rewards: points -> levels -> vouchers at Al Dhafra shops -----
 let rewardCat = "all", shopMap = null, shopMarkers = {};
@@ -1408,22 +1381,17 @@ async function showMine() {
   main.innerHTML = `<div class="card hero" style="margin-top:16px"><div class="spin"></div></div>`;
   await loadHome(); const H = U.home; if (U.tab !== "mine") return;
   if (!H) { main.innerHTML = `<div class="card hero" style="margin-top:16px"><p>${esc(errText("network"))}</p><button class="btn" onclick="showMine()">${L("Try again", "حاول مرة أخرى")}</button></div>`; return; }
-  const codes = (H.codes || []).filter(c => !c.order), act = codes.filter(c => c.state === "active"), past = codes.filter(c => c.state !== "active"), clean = (H.reports || []).filter(r => r.kind === "cleanup" && ["auto", "staff"].includes(r.verif)).length;
+  const goal = drinkGoal(H), code = (H.codes || []).find(c => c.state === "active" && !c.order);
   main.innerHTML = `<div class="card" style="margin-top:16px">${pointsBox(H, false)}
-    <div class="wrow"><div><b>${H.points || 0}</b><span>${L("to spend", "متاحة")}</span></div><div><b>${H.pending || 0}</b><span>${L("waiting for a check", "بانتظار التحقق")}</span></div><div><b>${H.earned || 0}</b><span>${L("earned in total", "إجمالي المكتسب")}</span></div></div></div>
-  ${act.length ? `<div class="card"><h3>🎟️ ${L("My vouchers", "قسائمي")}</h3>${act.map(c => `<div class="list-item" style="text-align:center"><b>${esc(c.title)}</b><br><span class="muted">🏪 ${esc(c.shop)}</span><div class="code">${esc(c.code)}</div><div class="qr" data-qr="SMBV:${esc(c.code)}"></div>
-      <span class="muted">${L("Show this at the shop. Valid until", "أظهرها في المتجر. صالحة حتى")} ${dt(c.until)}</span>${c.cost ? `<br><button class="linkbtn" onclick="cancelVoucher('${esc(c.code)}')">${L("Cancel and get my points back", "إلغاء واسترجاع نقاطي")}</button>` : ""}</div>`).join("")}</div>` : ""}
-  ${ordersCard(H)}
-  <div class="card"><h3>🎁 ${L("Rewards", "المكافآت")}</h3>${DEMO ? `<p class="muted">${L("Demonstration rewards. No real business takes part.", "مكافآت تجريبية. لا يشارك أي نشاط تجاري حقيقي.")}</p>` : ""}
-    <div class="subtabs" id="catBar" style="margin-top:8px">${Object.entries(CATS).filter(([k]) => k === "all" || (H.offers || []).some(o => (o.cat || "other") === k)).map(([k, [i, en, ar]]) => `<button data-cat="${k}" class="${rewardCat === k ? "on" : ""}" onclick="setCat('${k}')">${i} ${L(en, ar)}</button>`).join("")}</div><div id="vlist"></div></div>
-  <div class="card"><h3>📋 ${L("My reports and clean-ups", "بلاغاتي وعمليات التنظيف")}</h3>${(H.reports || []).length ? H.reports.slice(0, 12).map(r => `<div class="list-item"><b>${r.kind === "cleanup" ? "♻️ " : "🚨 "}${esc(r.title || L("Clean-up", "تنظيف"))}</b><br>${stg(r.kind === "cleanup" ? r.verif : r.stage)} <span class="muted">${r.ref ? esc(r.ref) + " · " : ""}${ago(r.time)}${r.points ? ` · +${r.points} ⭐` : ""}</span>${r.reason ? `<br><span class="muted">${esc(r.reason)}</span>` : ""}</div>`).join("") : `<p class="muted">${L("Nothing yet. Your first photo will appear here.", "لا شيء بعد. ستظهر صورتك الأولى هنا.")}</p>`}</div>
-  <div class="card"><h3>🌊 ${L("What you did for the beach", "ما قدمته للشاطئ")}</h3><p>${H.trash ? L(`<b>${H.trash}</b> pieces of litter, in ${clean} clean-ups that passed the checks.`, `<b>${H.trash}</b> قطعة نفايات في ${clean} عملية تنظيف اجتازت التحقق.`) : L("Your checked clean-ups are counted here.", "تُحتسب هنا عمليات التنظيف التي تم التحقق منها.")}</p></div>
-  ${(H.history || []).length ? `<div class="card"><details class="more"><summary><b>🕒 ${L("Points history", "سجل النقاط")}</b></summary>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:end">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</details></div>` : ""}
-  ${past.length ? `<div class="card"><details class="more"><summary><b>🎟️ ${L("Past vouchers", "قسائم سابقة")}</b></summary>${past.map(c => `<div class="list-item"><b>${esc(c.title)}</b> · ${esc(c.shop)}<br><span class="stg no">${c.state === "used" ? L("Used", "مستخدمة") : c.state === "expired" ? L("Expired, points returned", "منتهية، أُعيدت النقاط") : L("Cancelled, points returned", "ملغاة، أُعيدت النقاط")}</span></div>`).join("")}</details></div>` : ""}
+    ${H.pending ? `<p class="muted" style="text-align:center">🕒 ${L(`${H.pending} more points are waiting for a check.`, `${H.pending} نقطة أخرى بانتظار التحقق.`)}</p>` : ""}
+    ${code ? `<div class="code" style="text-align:center">${esc(code.code)}</div><p class="muted" style="text-align:center;margin:0">${esc(code.title)}<br>${L("Show this code at the shop. Valid until", "أظهر هذا الرمز في المحل. صالح حتى")} ${dt(code.until)}</p>`
+      : (H.points || 0) >= goal ? `<button class="btn coral" style="margin-top:14px" onclick="redeem('trial50')">🎁 ${L("Get my 50% off code", "احصل على رمز خصم 50%")}</button>`
+      : `<button class="btn coral" style="margin-top:14px" onclick="userGo('home');startPhoto()">📷 ${L("Take a photo of trash or report", "صوّر النفايات أو أبلغ")}</button>`}
+  </div>
+  ${(H.reports || []).length ? `<div class="card"><details class="more"><summary><b>📋 ${L("My reports and clean-ups", "بلاغاتي وعمليات التنظيف")}</b></summary>${H.reports.slice(0, 8).map(r => `<div class="list-item"><b>${r.kind === "cleanup" ? "♻️ " : "🚨 "}${esc(r.title || L("Clean-up", "تنظيف"))}</b><br>${stg(r.kind === "cleanup" ? r.verif : r.stage)} <span class="muted">${ago(r.time)}${r.points ? ` · +${r.points} ⭐` : ""}</span>${r.reason ? `<br><span class="muted">${esc(r.reason)}</span>` : ""}</div>`).join("")}</details></div>` : ""}
   <div class="card"><div class="accrow"><div class="avatar">${esc((H.account || "?").slice(0, 1).toUpperCase())}</div>
-    <div style="flex:1"><b>@${esc(H.account || store.get("smb_acc") || "")}</b></div><button class="btn ghost small" onclick="${DEMO ? "leaveDemo()" : "signOut()"}">${L("Sign out", "تسجيل الخروج")}</button></div>
-    <details class="info"><summary>🔒 ${L("My data", "بياناتي")}</summary><p class="muted">${privacyText()}</p>${DEMO ? "" : `<button class="btn ghost" style="color:var(--red)" onclick="deleteMe()">${L("Delete my account, photos and points", "احذف حسابي وصوري ونقاطي")}</button>`}</details></div>`;
-  drawVouchers(); drawQr(); clearTimeout(orderPoll); if ((H.orders || []).some(o => ORDER_OPEN.includes(o.status))) orderPoll = setTimeout(() => { if (U.tab === "mine" && !document.getElementById("locask")) showMine(); }, 15000);
+    <div style="flex:1"><b>@${esc(H.account || store.get("smb_acc") || "")}</b></div><button class="btn ghost small" onclick="signOut()">${L("Sign out", "تسجيل الخروج")}</button></div>
+    <details class="info"><summary>🔒 ${L("My data", "بياناتي")}</summary><p class="muted">${privacyText()}</p><button class="btn ghost" style="color:var(--red)" onclick="deleteMe()">${L("Delete my account, photos and points", "احذف حسابي وصوري ونقاطي")}</button></details></div>`;
 }
 const privacyText = () => L("We keep: your username, your photos, the place of each report, and your points. Photos are checked by an AI service (Groq). Hidden camera data is removed. Guards see the photo and the place, never your name. The municipality sees totals. Your position is used only when you send something; we do not follow you.", "نحتفظ باسم المستخدم وصورك ومكان كل بلاغ ونقاطك. تُفحص الصور بخدمة ذكاء اصطناعي (Groq). تُزال بيانات الكاميرا المخفية. يرى الحراس الصورة والمكان دون اسمك. ترى البلدية المجاميع فقط. يُستخدم موقعك فقط عند الإرسال ولا نتتبعك.");
 async function cancelVoucher(code) { if (!confirm(L("Cancel this voucher? Your points come back.", "إلغاء هذه القسيمة؟ ستعود نقاطك."))) return; try { await api("voucher.cancel", { code }, await userToken()); toast("↩️ ⭐"); showMine(); } catch (e) { toast(errText(e.message)); } }
@@ -1447,8 +1415,7 @@ function showGate() {
     ${up ? `<label class="check"><input type="checkbox" id="agree"><span>${L("I agree that my photos are checked by an AI service and that my position is sent with a report.", "أوافق على فحص صوري بخدمة ذكاء اصطناعي وإرسال موقعي مع البلاغ.")}</span></label><details class="info"><summary>🔒 ${L("What we keep", "ما نحتفظ به")}</summary><p class="muted">${privacyText()}</p></details>` : ""}
     <p class="muted" id="accErr" role="alert" style="color:var(--red)"></p>
     <button class="btn coral" id="accBtn" onclick="accGo()">${up ? L("Create account", "إنشاء حساب") : L("Sign in", "دخول")}</button>
-    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showGate()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button>
-    <div class="demoacc"><span>${L("Just looking? Explore with example data.", "للاطلاع فقط؟ جرّب ببيانات مثال.")}</span><button class="btn small ghost" onclick="startDemo()">${L("Open the demo", "افتح العرض")}</button></div></div>`;
+    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showGate()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button></div>`;
 }
 
 // =====================================================================
@@ -1456,7 +1423,8 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 if (/^demo$/i.test(store.get("smb_acc") || "")) { store.set("smb_acc", null); store.set("smb_u", null); store.set("smb_collect", null); U.token = null; U.collect = null; }
 if (!store.get("smb_acc")) { store.set("smb_collect", null); U.collect = null; }
 { const q = new URLSearchParams(location.search).get("bin"); if (q && /^[\w-]+\.[\w-]+$/.test(q)) { store.set("smb_qr", JSON.stringify({ q, t: Date.now() })); history.replaceState(null, "", location.pathname); } }
-applyLang(); demoBar(); iconize(document.querySelector("header")); if (/[?&]demo=1/.test(location.search) && !DEMO && !store.get("smb_acc")) setTimeout(startDemo, 300); userTabs(); !store.get("smb_acc") ? (U.token ? loadHome().then(() => store.get("smb_acc") ? userGo("home") : showGate()) : showGate()) : (U.collect ? showCollect() : showHome()); if (store.get("smb_acc")) loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); (() => { const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
+if (store.get("smb_demo")) for (const k of ["smb_demo", "smb_u", "smb_acc", "smb_collect", "smb_queue", "smb_bins"]) store.set(k, null);      // phones that opened the old example data
+applyLang(); iconize(document.querySelector("header")); userTabs(); !store.get("smb_acc") ? (U.token ? loadHome().then(() => store.get("smb_acc") ? userGo("home") : showGate()) : showGate()) : (U.collect ? showCollect() : showHome()); if (store.get("smb_acc")) loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); (() => { const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
   if (!slow) setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => getModel().catch(() => {})), 8000); })();
 </script>
 
