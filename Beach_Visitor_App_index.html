@@ -656,7 +656,7 @@ function showHome() {
   const q = queue.get().length;
   main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
     <div class="txt"><h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
-    <ol>${[["Take a photo of trash, a sea animal in trouble, or anything unsafe", "صوّر النفايات أو حيواناً بحرياً في خطر أو أي شيء خطير"], ["Safe trash goes in a bin. Danger goes to the beach guards", "النفايات الآمنة إلى الحاوية، والخطر إلى حراس الشاطئ"], ["Earn points for discounts", "اكسب نقاطاً للخصومات"]].map(x => `<li>${L(...x)}</li>`).join("")}</ol></div>
+    <ol>${[["Take a photo of litter, a sea animal in trouble, or anything unsafe", "صوّر المخلفات أو حيواناً بحرياً في خطر أو أي شيء خطير"], ["If it is safe, drop it in a bin. If not, the beach guards take over", "إذا كان آمناً ضعه في الحاوية، وإلا يتولى حراس الشاطئ الأمر"], ["Earn rewards and discounts", "اكسب المكافآت والخصومات"]].map(x => `<li>${L(...x)}</li>`).join("")}</ol></div>
     <button class="btn camera" onclick="startPhoto()">📷 ${L("Take a photo", "التقط صورة")}</button>
   </section>
   ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : IS_IOS && !navigator.standalone && locState !== "granted" ? `<div class="openbar"><button class="btn ghost" onclick="openSafari()">📱 ${L("iPhone? Open in Safari", "آيفون؟ افتح في Safari")}</button></div>` : ""}
@@ -689,7 +689,7 @@ function ring(pct, big, small, size = 104) {
     <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6E6E"/><stop offset="1" stop-color="#5FB3A1"/></linearGradient></defs></svg>
     <div class="in"><div><b>${big}</b><small>${small}</small></div></div></div>`;
 }
-// "You have 10 points. 10 more points to get: 50% off a drink" - one simple line everyone understands
+// "You have 10 points. 10 more points to your next reward" - one simple line everyone understands
 function nextGoal(points) {
   const all = ((U.home && U.home.offers) || []).filter(o => o && o.cost > 0), tr = all.filter(o => o.id === "trial50" || o.trial);
   const offers = (tr.length ? tr : all).sort((x, y) => x.cost - y.cost);
@@ -698,13 +698,13 @@ function nextGoal(points) {
 }
 function progressLine(points, trash) {
   const g = nextGoal(points);
-  const tr = trash ? L(`You collected <b>${trash} piece${trash > 1 ? "s" : ""} of trash</b>. `, `جمعت <b>${trash} قطعة نفايات</b>. `) : "";
+  const tr = trash ? L(`You helped clear <b>${trash} item${trash > 1 ? "s" : ""}</b> from the beach. `, `ساهمت في إزالة <b>${trash} قطعة</b> من الشاطئ. `) : "";
   return tr + progressCore(points, g);
 }
 function progressCore(points, g) {
-  if (g.goal) return L(`You have <b>${points} points</b>. <b>${g.more} more points</b> to get: ${esc(g.goal.title)}`, `لديك <b>${points} نقطة</b>. تحتاج <b>${g.more} نقطة</b> أخرى للحصول على: ${esc(g.goal.title)}`);
+  if (g.goal) return L(`You have <b>${points} points</b>. <b>${g.more} more points</b> to your next reward`, `لديك <b>${points} نقطة</b>. تحتاج <b>${g.more} نقطة</b> أخرى لمكافأتك التالية`);
   if (g.ready) return L(`You have <b>${points} points</b>. You can get a discount now!`, `لديك <b>${points} نقطة</b>. يمكنك الحصول على خصم الآن!`);
-  return L(`You have <b>${points} points</b>. Keep cleaning to unlock discounts.`, `لديك <b>${points} نقطة</b>. استمر بالتنظيف لفتح الخصومات.`);
+  return L(`You have <b>${points} points</b>. Keep helping the beach to unlock discounts.`, `لديك <b>${points} نقطة</b>. استمر بالتنظيف لفتح الخصومات.`);
 }
 function homeRewards() {
   const el = document.getElementById("homeRewards"); if (!el) return;
@@ -714,7 +714,7 @@ function homeRewards() {
 function drinkGoal(H) { const o = ((H && H.offers) || []).find(x => x.id === "trial50" || x.trial); return o ? o.cost : 50; }
 // the rewards visitors can reach (shown under the points bar)
 const REWARDS = [          // only the first one can really be used today. The others are ideas: no business has agreed to them yet, so no names
-  { pts: 50,  icon: "🥤", en: "50% off a drink at the shop with the Save My Beach poster", ar: "خصم 50% على مشروب في المحل الذي يحمل ملصق أنقذ شاطئي" },
+  { pts: 50,  icon: "🥤", en: "A drink discount at the shop with the Save My Beach poster", ar: "خصم على مشروب في المحل الذي يحمل ملصق أنقذ شاطئي" },
   { pts: 100, icon: "🍔", ex: true, en: "A food voucher, for example a burger meal", ar: "قسيمة طعام، مثلاً وجبة برغر" },
   { pts: 150, icon: "🛶", ex: true, en: "A 30-minute kayak ride", ar: "جولة كاياك لمدة 30 دقيقة" },
   { pts: 200, icon: "⛱️", ex: true, en: "An umbrella and 2 beach chairs for a day", ar: "مظلة وكرسيان ليوم كامل" },
@@ -736,11 +736,11 @@ function pointsBox(H, small) {
   return `<div style="text-align:center">
     <div style="font-size:${small ? 40 : 56}px;font-weight:800;color:var(--teal);line-height:1">⭐ ${pts}</div>
     <div style="font-size:17px;font-weight:700;margin-top:4px">${L("points to spend", "نقطة يمكنك استخدامها")}</div>
-    ${trash ? `<div class="muted" style="margin-top:2px">🗑️ ${L(`${trash} piece${trash > 1 ? "s" : ""} of trash collected`, `${trash} قطعة نفايات جمعتها`)}</div>` : ""}
+    ${trash ? `<div class="muted" style="margin-top:2px">🗑️ ${L(`You helped clear ${trash} item${trash > 1 ? "s" : ""} from the beach`, `ساهمت في إزالة ${trash} قطعة من الشاطئ`)}</div>` : ""}
     <div style="background:#EAF1F0;border-radius:99px;height:16px;margin:14px 0 8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#1E6E6E,#5FB3A1);border-radius:99px"></div></div>
     <div style="font-size:15px" class="muted">${Math.min(pts, goal)} / ${goal} ${L("points", "نقطة")} 🥤</div>
     ${done ? `<p style="font-size:19px;line-height:1.45;margin:12px 0 0">🎉 <b>${code ? L("You have a voucher ready!", "لديك قسيمة جاهزة!") : L("You have enough for a reward!", "لديك ما يكفي لمكافأة!")}</b><br>${L("Open <b>My points</b> to see it.", "افتح <b>نقاطي</b> لرؤيتها.")}</p>`
-      : `<p style="font-size:19px;line-height:1.45;margin:12px 0 0"><b>${L(`${left} more points`, `${left} نقطة متبقية`)}</b> ${L("to get your drink at 50% off 🥤", "لتحصل على مشروبك بخصم 50% 🥤")}</p>`}
+      : `<p style="font-size:19px;line-height:1.45;margin:12px 0 0"><b>${L(`${left} more points`, `${left} نقطة متبقية`)}</b> ${L("to your first reward 🎁", "لتصل إلى مكافأتك الأولى 🎁")}</p>`}
     ${rewardLadder(pts)}
   </div>`;
 }
@@ -965,7 +965,7 @@ function showAnalysis(r, photo, phone) {
     high: `<button class="btn coral" onclick="sendAnalysis()">🛟 ${L("Send to the beach guard", "أرسل إلى حارس الشاطئ")}</button>`,
     review: `<button class="btn coral" onclick="sendAnalysis()">🛟 ${L("Send to the beach team", "أرسل إلى فريق الشاطئ")}</button><button class="btn ghost" onclick="discardAnalysis();startPhoto()">📷 ${L("Take another photo from where you are", "التقط صورة أخرى من مكانك")}</button>`,
     collect: r.demo ? `<p class="muted">🖼️ ${L("Demo photo: no points.", "صورة تجريبية: بدون نقاط.")}</p><button class="btn teal" onclick="discardAnalysis();startPhoto()">📷 ${L("Take a real photo", "التقط صورة حقيقية")}</button>`
-      : `${!c.count ? `<label>🔢 ${L("How much trash?", "كم كمية النفايات؟")}</label><select id="ucount"><option value="2">1–2 · 5 ⭐</option><option value="5">3–5 · 10 ⭐</option><option value="10">6–10 · 20 ⭐</option><option value="20">11–20 · 35 ⭐</option></select>` : ""}
+      : `${!c.count ? `<label>🔢 ${L("How many items?", "كم عدد القطع؟")}</label><select id="ucount"><option value="2">1–2 · 5 ⭐</option><option value="5">3–5 · 10 ⭐</option><option value="10">6–10 · 20 ⭐</option><option value="20">11–20 · 35 ⭐</option></select>` : ""}
       ${c.not_verified ? `<p class="muted" style="margin-top:12px">${L("Our photo check is not available right now, so only this phone looked at it.", "فحص الصور غير متاح الآن، لذلك فحصها هذا الهاتف فقط.")}</p>` : ""}${confirmBox("gobtn")}
       <button class="btn teal" id="gobtn" disabled onclick="sendAnalysis()">♻️ ${L("Start clean-up", "ابدأ التنظيف")}</button><button class="linkbtn" onclick="showDanger()">${L("It looks dangerous to me: report it instead", "يبدو خطيراً بالنسبة لي: أبلغ عنه")}</button>`,
   }[r.route];
@@ -1043,7 +1043,7 @@ function showCollect() {
     ${C.offline ? `<p class="muted">📴 ${L("Saved on your phone", "محفوظ على هاتفك")}</p>` : ""}
     ${C.photo ? `<img class="photo" src="${C.photo}" alt="" style="max-height:200px">` : ""}
     <div class="flow"><div class="ok"><span>📷</span>✓</div><em>›</em><div class="on"><span>🚶</span>${L("Any bin", "أي حاوية")}</div><em>›</em><div><span>🗑️</span>${L("Photo", "صورة")}</div><em>›</em><div><span>⭐</span>${L("Points", "نقاط")}</div></div>
-    <p class="muted" style="text-align:center;margin-top:8px">🤖 ${L("Same trash", "نفس النفايات")} · ⏱ ${L("30 minutes", "30 دقيقة")} · 📍 ${L("at a bin", "عند الحاوية")}</p>
+    <p class="muted" style="text-align:center;margin-top:8px">🤖 ${L("Same item", "نفس القطعة")} · ⏱ ${L("30 minutes", "30 دقيقة")} · 📍 ${L("at a bin", "عند الحاوية")}</p>
   </div>
   <div class="card dark">
     ${bin ? `<div class="bin"><div class="arrow"><svg id="arr" width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#F08A4B"/></svg></div>
@@ -1055,7 +1055,7 @@ function showCollect() {
   </div>
   <div class="card">
     ${isDemoUser() ? `<p class="muted">🎮 ${L("Demo account: you can finish anywhere, with any photo.", "حساب تجريبي: يمكنك الإنهاء من أي مكان وبأي صورة.")}</p>` : ""}
-    <button class="btn teal" id="binBtn" onclick="finishCollect()" ${isDemoUser() ? "" : "disabled"}>📷 ${L("Photo of the trash in the bin", "صورة النفايات في الحاوية")}</button>
+    <button class="btn teal" id="binBtn" onclick="finishCollect()" ${isDemoUser() ? "" : "disabled"}>📷 ${L("Photo at the bin", "صورة عند الحاوية")}</button>
     <p class="muted" id="binHint">🔒 ${L("Unlocks at a bin", "يُفتح عند الحاوية")}</p>
     ${C.offline ? "" : `<details class="info"><summary>${L("Location not working, or another problem?", "الموقع لا يعمل أو لديك مشكلة أخرى؟")}</summary>
       <p class="muted">${L("Put the litter in a bin, take the photo, and a person from the beach team checks it. Points are added after that.", "ضع النفايات في الحاوية والتقط الصورة وسيتحقق منها شخص من فريق الشاطئ. تُضاف النقاط بعد ذلك.")}</p><button class="btn ghost" onclick="finishCollect(true)">${L("Photo, and ask a person to check", "صورة وطلب تحقق من شخص")}</button>
@@ -1095,7 +1095,7 @@ async function finishCollect(manual) {
   const C = U.collect; if (!C || busy) return;
   let file; try { file = await pickPhoto(isDemoUser()); } catch { return; }
   busy = true; stopWatch(); const manualOk = manual === true;
-  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>🤖 ${L("Same trash?", "نفس النفايات؟")}</h2></div>`;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>🤖 ${L("Checking your photo", "جارٍ فحص صورتك")}</h2></div>`;
   try {
     const p = prepare(await fileToImage(file));
     const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), isDemoUser() || manualOk ? getLocation(8000).catch(() => ({})) : getLocation(), photoTime(file)]);
@@ -1111,7 +1111,7 @@ async function finishCollect(manual) {
           <p>${catIcon(un.cat)} <b>${esc(un.title)}</b><br>🏪 ${esc(un.shop)}</p>
           ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Go to the shop", "اذهب إلى المتجر")}</a>` : ""}
           <button class="btn coral" onclick="${un.sid ? "orderSheet" : "redeem"}('${esc(un.id)}')">${un.sid ? "🛍️ " + L("Order it", "اطلبه") : "🎟️ " + L("Get my code", "احصل على الرمز")}</button></div>` : ""}
-        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have collected <b>${r.trash} piece${r.trash > 1 ? "s" : ""} of trash</b> so far.`, `جمعت حتى الآن <b>${r.trash} قطعة نفايات</b>.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to get: ${esc(nextGoal(r.total).goal.title)}`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى للحصول على: ${esc(nextGoal(r.total).goal.title)}`) : ""}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
+        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have helped clear <b>${r.trash} item${r.trash > 1 ? "s" : ""}</b> from the beach.`, `ساهمت في إزالة <b>${r.trash} قطعة</b> من الشاطئ.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to your next reward`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى لمكافأتك التالية`) : ""}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
         ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('mine')">⭐ ${L("My points", "نقاطي")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
     } else if (r.result === "held") {
       main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>${L("Received. A person will check it", "تم الاستلام. سيتحقق منه شخص")}</h2><p>${r.why === "duplicate_photo" ? L("The photo looks like one we already have.", "الصورة تشبه صورة لدينا.") : r.why === "location_not_verified" ? L("We could not confirm the place by GPS.", "لم نتمكن من تأكيد المكان عبر GPS.") : r.why === "no_ai_answer" ? L("The automatic photo check did not answer.", "لم يستجب فحص الصور التلقائي.") : L("Something was unusual, so we make sure.", "هناك شيء غير معتاد، لذلك نتأكد.")}<br><b>${L(`${r.points || 0} points are waiting.`, `${r.points || 0} نقطة بانتظار التحقق.`)}</b></p><button class="btn" onclick="showHome()">OK</button></div>`;
@@ -1208,7 +1208,7 @@ function showEarn(i) {
     steps = [["📷", L(`Take a photo of the litter: ${w.ex[0].toLowerCase()}.`, `التقط صورة للنفايات: ${w.ex[1]}.`)],
              ["🧤", L("If the AI says it's safe, pick it up with gloves or a bag over your hand.", "إذا قال الذكاء الاصطناعي إنها آمنة، التقطها بقفازات أو بكيس على يدك.")],
              ["🗑️", L("Walk to any bin (the app shows the nearest one) and throw it in.", "امشِ إلى أي حاوية (التطبيق يريك الأقرب) وارمها فيها.")],
-             ["📷", L("Take a photo at the bin. The AI checks it's the same trash, and the points are added.", "التقط صورة عند الحاوية. يتحقق الذكاء الاصطناعي أنها نفس النفايات وتُضاف النقاط.")]];
+             ["📷", L("Take a photo at the bin. The AI checks it's the same item, and the points are added.", "التقط صورة عند الحاوية. يتحقق الذكاء الاصطناعي أنها نفس النفايات وتُضاف النقاط.")]];
   }
   const d = document.createElement("div"); d.id = "locask";
   d.innerHTML = `<div class="locbox" style="text-align:start"><h2 style="margin:0 0 10px">${title}</h2>
@@ -1332,7 +1332,7 @@ function showCode(v, done) {                 // the discount code, big, and wher
   window.scrollTo(0, 0);
   main.innerHTML = `<div class="card hero" style="border:3px solid var(--coral)">
     <div class="big">🎉</div>
-    ${done ? `<p style="font-size:18px;line-height:1.5;margin:0 0 6px">${done.trash ? L(`You collected <b>${done.trash} piece${done.trash > 1 ? "s" : ""} of trash</b>`, `جمعت <b>${done.trash} قطعة نفايات</b>`) + " · " : ""}<b>${done.total} ⭐</b></p>` : ""}
+    ${done ? `<p style="font-size:18px;line-height:1.5;margin:0 0 6px">${done.trash ? L(`You helped clear <b>${done.trash} item${done.trash > 1 ? "s" : ""}</b> from the beach`, `ساهمت في إزالة <b>${done.trash} قطعة</b> من الشاطئ`) + " · " : ""}<b>${done.total} ⭐</b></p>` : ""}
     <h2>${L("Your discount is ready!", "خصمك جاهز!")}</h2>
     <p style="font-size:20px;margin:6px 0"><b>${esc(v.title || "")}</b></p>
     <div style="font-family:ui-monospace,Menlo,monospace;font-size:clamp(26px,9vw,40px);font-weight:800;letter-spacing:3px;background:#fff;color:#10282E;border:2px dashed var(--coral);border-radius:16px;padding:14px 8px;margin:12px 0">${esc(v.code)}</div><div class="qr" data-qr="SMBV:${esc(v.code)}"></div>
@@ -1386,8 +1386,8 @@ async function showMine() {
   main.innerHTML = `<div class="card" style="margin-top:16px">${pointsBox(H, false)}
     ${H.pending ? `<p class="muted" style="text-align:center">🕒 ${L(`${H.pending} more points are waiting for a check.`, `${H.pending} نقطة أخرى بانتظار التحقق.`)}</p>` : ""}
     ${code ? `<div class="code" style="text-align:center">${esc(code.code)}</div><p class="muted" style="text-align:center;margin:0">${esc(code.title)}<br>${L("Show this code at the shop. Valid until", "أظهر هذا الرمز في المحل. صالح حتى")} ${dt(code.until)}</p>`
-      : (H.points || 0) >= goal ? `<button class="btn coral" style="margin-top:14px" onclick="redeem('trial50')">🎁 ${L("Get my 50% off code", "احصل على رمز خصم 50%")}</button>`
-      : `<button class="btn coral" style="margin-top:14px" onclick="userGo('home');startPhoto()">📷 ${L("Take a photo of trash or report", "صوّر النفايات أو أبلغ")}</button>`}
+      : (H.points || 0) >= goal ? `<button class="btn coral" style="margin-top:14px" onclick="redeem('trial50')">🎁 ${L("Get my discount code", "احصل على رمز الخصم")}</button>`
+      : `<button class="btn coral" style="margin-top:14px" onclick="userGo('home');startPhoto()">📷 ${L("Help the beach: take a photo", "ساعد الشاطئ: التقط صورة")}</button>`}
   </div>
   ${(H.reports || []).length ? `<div class="card"><details class="more"><summary><b>📋 ${L("My reports and clean-ups", "بلاغاتي وعمليات التنظيف")}</b></summary>${H.reports.slice(0, 8).map(r => `<div class="list-item"><b>${r.kind === "cleanup" ? "♻️ " : "🚨 "}${esc(r.title || L("Clean-up", "تنظيف"))}</b><br>${stg(r.kind === "cleanup" ? r.verif : r.stage)} <span class="muted">${ago(r.time)}${r.points ? ` · +${r.points} ⭐` : ""}</span>${r.reason ? `<br><span class="muted">${esc(r.reason)}</span>` : ""}</div>`).join("")}</details></div>` : ""}
   <div class="card"><div class="accrow"><div class="avatar">${esc((H.account || "?").slice(0, 1).toUpperCase())}</div>
@@ -1408,7 +1408,7 @@ function showGate() {
   const up = accMode === "signup";
   main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
     <div class="txt"><h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
-    <p>${L("Collect trash, earn points, get a drink at 50% off 🥤", "اجمع النفايات واكسب النقاط واحصل على مشروب بخصم 50% 🥤")}</p></div></section>
+    <p>${L("Help protect our beach and earn rewards and discounts 🎁", "ساهم في حماية شاطئنا واكسب المكافآت والخصومات 🎁")}</p></div></section>
   <div class="card acc"><h3>👤 ${up ? L("Create your account", "أنشئ حسابك") : L("Sign in", "تسجيل الدخول")}</h3>
     <p class="muted" style="margin-top:0">${L("Just a username and a password. No email or phone number.", "فقط اسم مستخدم وكلمة مرور. بدون بريد أو رقم هاتف.")}</p>
     <label for="accUser">${L("Username", "اسم المستخدم")}</label><input id="accUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${L("e.g. sara22", "مثال: sara22")}">
