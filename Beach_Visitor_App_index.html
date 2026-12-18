@@ -221,12 +221,13 @@ main{max-width:600px;padding:0 16px 16px}
 nav.tabs{background:#fff;border-top:1px solid var(--soft)} nav.tabs button{color:#7A8F95;font-weight:600} nav.tabs button span{font-size:22px}
 nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--dark)} nav.tabs button.on .ic{color:var(--teal)}
 /* home: a real photo of the Al Dhafra coast */
-.shore{position:relative;margin:0 -16px 14px;min-height:330px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 20px 20px;
+.shore{position:relative;margin:0 -16px 14px;min-height:400px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 20px 20px;
   background:#16424B center 55%/cover no-repeat;overflow:hidden}
 .shore::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,35,42,.15) 0%,rgba(10,35,42,.25) 40%,rgba(10,35,42,.82) 100%)}
 .shore>*{position:relative}
 .shore h2{font-family:"Reem Kufi","Readex Pro",sans-serif;font-size:34px;line-height:1.1;margin:0 0 6px;font-weight:700;max-width:420px}
 .shore p{margin:0 0 16px;color:#E3EEEC;font-size:15.5px;max-width:420px}
+.shore .txt{background:rgba(8,24,29,.86);border-radius:14px;padding:14px 16px;margin-bottom:12px} .shore .txt p{margin:0;color:#fff;font-size:16px} .shore .txt ol{margin:0;padding-inline-start:22px;color:#fff;font-size:16px;line-height:1.45} .shore .txt li+li{margin-top:4px} .shore .txt .ic{color:#fff}
 .shore .btn.camera{background:#fff;color:var(--dark);padding:17px;font-size:18px;border-radius:14px;margin-top:0}
 .shore .btn.camera .ic{color:var(--teal)}
 .shore .gal{background:transparent;border:1.5px solid rgba(255,255,255,.45);color:#fff;padding:11px;font-size:14.5px;border-radius:12px;margin-top:8px}
@@ -654,8 +655,8 @@ const PHOTO_CREDITS = [["Dalma beach sunset", "https://commons.wikimedia.org/wik
 function showHome() {
   const q = queue.get().length;
   main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
-    <h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
-    <p>${L("1. Snap a photo of trash, a sea animal in trouble, or anything that looks unsafe  2. Safe trash goes in a bin, danger goes to the beach guards  3. Earn points for discounts", "1. صوّر النفايات أو حيواناً بحرياً في خطر أو أي شيء يبدو خطيراً  2. النفايات الآمنة إلى الحاوية، والخطر إلى حراس الشاطئ  3. اكسب نقاطاً للخصومات")}</p>
+    <div class="txt"><h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
+    <ol>${[["Take a photo of trash, a sea animal in trouble, or anything unsafe", "صوّر النفايات أو حيواناً بحرياً في خطر أو أي شيء خطير"], ["Safe trash goes in a bin. Danger goes to the beach guards", "النفايات الآمنة إلى الحاوية، والخطر إلى حراس الشاطئ"], ["Earn points for discounts", "اكسب نقاطاً للخصومات"]].map(x => `<li>${L(...x)}</li>`).join("")}</ol></div>
     <button class="btn camera" onclick="startPhoto()">📷 ${L("Take a photo", "التقط صورة")}</button>
   </section>
   ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : IS_IOS && !navigator.standalone && locState !== "granted" ? `<div class="openbar"><button class="btn ghost" onclick="openSafari()">📱 ${L("iPhone? Open in Safari", "آيفون؟ افتح في Safari")}</button></div>` : ""}
@@ -714,7 +715,7 @@ function drinkGoal(H) { const o = ((H && H.offers) || []).find(x => x.id === "tr
 // the rewards visitors can reach (shown under the points bar)
 const REWARDS = [          // only the first one can really be used today. The others are ideas: no business has agreed to them yet, so no names
   { pts: 50,  icon: "🥤", en: "50% off a drink at the shop with the Save My Beach poster", ar: "خصم 50% على مشروب في المحل الذي يحمل ملصق أنقذ شاطئي" },
-  { pts: 100, icon: "🍔", ex: true, en: "A food voucher", ar: "قسيمة طعام" },
+  { pts: 100, icon: "🍔", ex: true, en: "A food voucher, for example a burger meal", ar: "قسيمة طعام، مثلاً وجبة برغر" },
   { pts: 150, icon: "🛶", ex: true, en: "A 30-minute kayak ride", ar: "جولة كاياك لمدة 30 دقيقة" },
   { pts: 200, icon: "⛱️", ex: true, en: "An umbrella and 2 beach chairs for a day", ar: "مظلة وكرسيان ليوم كامل" },
 ];
@@ -724,7 +725,7 @@ function rewardLadder(pts) {
     <div style="font-weight:700;margin-bottom:6px">${L("Rewards", "المكافآت")}</div>
     ${REWARDS.map(r => { const got = pts >= r.pts && !r.ex, isNext = next === r; return `<div style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;margin:4px 0;${isNext ? "background:#EAF6F3;border:1px solid #9FD3C7" : ""}${got ? "opacity:.75" : ""}">
       <span style="font-size:22px">${got ? "✅" : r.icon}</span>
-      <span style="flex:1;font-size:15px;line-height:1.35"><b>${r.pts} ${L("points", "نقطة")}</b> · ${L(r.en, r.ar)}${r.ex ? ` <span class="stg no">${L("Example, not available yet", "مثال، غير متاح بعد")}</span>` : ""}</span>
+      <span style="flex:1;font-size:15px;line-height:1.35"><b>${r.pts} ${L("points", "نقطة")}</b> · ${L(r.en, r.ar)}${r.ex ? ` <span class="stg no">${L("Demo", "تجريبي")}</span>` : ""}</span>
       ${isNext ? `<span style="font-size:13px;font-weight:700;color:var(--teal);white-space:nowrap">${L(`${r.pts - pts} to go`, `${r.pts - pts} متبقية`)}</span>` : ""}</div>`; }).join("")}
   </div>`;
 }
@@ -1406,8 +1407,8 @@ function showGate() {
   U.tab = "home"; $("#tabs").innerHTML = "";
   const up = accMode === "signup";
   main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
-    <h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
-    <p>${L("Collect trash, earn points, get a drink at 50% off 🥤", "اجمع النفايات واكسب النقاط واحصل على مشروب بخصم 50% 🥤")}</p></section>
+    <div class="txt"><h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
+    <p>${L("Collect trash, earn points, get a drink at 50% off 🥤", "اجمع النفايات واكسب النقاط واحصل على مشروب بخصم 50% 🥤")}</p></div></section>
   <div class="card acc"><h3>👤 ${up ? L("Create your account", "أنشئ حسابك") : L("Sign in", "تسجيل الدخول")}</h3>
     <p class="muted" style="margin-top:0">${L("Just a username and a password. No email or phone number.", "فقط اسم مستخدم وكلمة مرور. بدون بريد أو رقم هاتف.")}</p>
     <label for="accUser">${L("Username", "اسم المستخدم")}</label><input id="accUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${L("e.g. sara22", "مثال: sara22")}">
