@@ -291,6 +291,9 @@ nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--
 .locbox:focus{outline:none} .b-high{color:#6E3F04} nav.tabs button{color:#566D74}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .bestbin{display:inline-block;background:#FFC93C;color:#10282E;font-weight:700;font-size:14.5px;border-radius:99px;padding:6px 14px;margin-bottom:12px} .card.dark .fillbar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:8px;min-width:150px} .fillbar i{display:block;height:100%;background:#5FD0A5;border-radius:99px}
+#camview{position:fixed;inset:0;z-index:3000;background:#000;display:flex;flex-direction:column} #camview video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+#cammsg{position:absolute;top:42%;inset-inline:24px;text-align:center;color:#fff;font-size:17px;margin:0;pointer-events:none}
+.cambar{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;padding:16px 12px calc(18px + env(safe-area-inset-bottom));background:#000} .cambar button{background:none;border:0;color:#fff;font:600 15.5px inherit;font-family:inherit;min-height:48px;cursor:pointer;border-radius:12px} #camshot{width:72px;height:72px;margin:auto;border-radius:50%;background:#fff;border:5px solid #2F8F86;outline:3px solid #fff} #camshot:disabled{opacity:.35} #camown.hot{background:#fff;color:#10282E}
 </style>
 </head>
 <body>
@@ -515,11 +518,39 @@ const mapsLink = (lat, lng, walk = true) => `https://www.google.com/maps/dir/?ap
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? L("just now", "الآن") : s < 3600 ? L(Math.round(s / 60) + " min ago", "قبل " + Math.round(s / 60) + " د") : s < 86400 ? L(Math.round(s / 3600) + " h ago", "قبل " + Math.round(s / 3600) + " س") : new Date(t).toLocaleDateString(LANG === "ar" ? "ar-AE" : "en-GB"); };
 
 // ---------- camera -> photo for the server + fingerprint + input for the AI ----------
-function pickPhoto(gallery) {
+function pickFile(gallery) {                // the phone's own camera app, or a file on a computer
   return new Promise((res, rej) => {
     const inp = $(gallery ? "#gal" : "#cam"); inp.value = "";
-    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return rej(new Error("cancel")); res(f); };
+    inp.onchange = () => { camFlag(""); const f = inp.files && inp.files[0]; if (!f) return rej(new Error("cancel")); res(f); };
+    inp.oncancel = () => { camFlag(""); rej(new Error("cancel")); };
+    if (!gallery && IS_PHONE) camFlag(String(Date.now()));
     inp.click();
+  });
+}
+// some phones close the page while the camera app is open: the photo is then lost, so tell the person instead of showing nothing
+function camFlag(v) { try { v ? sessionStorage.setItem("smb_cam", v) : sessionStorage.removeItem("smb_cam"); } catch {} }
+let liveCamOff = false;                      // camera not allowed in this page: use the phone's own camera app
+function pickPhoto(gallery) {
+  if (gallery || !IS_PHONE || liveCamOff || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return pickFile(gallery);
+  return new Promise((res, rej) => {
+    const d = document.createElement("div"); d.id = "camview"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", L("Camera", "الكاميرا"));
+    d.innerHTML = `<video playsinline muted autoplay></video><p id="cammsg">${L("Opening the camera…", "جارٍ فتح الكاميرا…")}</p>
+      <div class="cambar"><button id="camx">${L("Cancel", "إلغاء")}</button><button id="camshot" disabled aria-label="${L("Take the photo", "التقط الصورة")}"></button><button id="camown">${L("Phone camera", "كاميرا الهاتف")}</button></div>`;
+    document.body.appendChild(d);
+    const v = d.querySelector("video"), shot = d.querySelector("#camshot"), msg = d.querySelector("#cammsg"); let stream = null, over = false;
+    const back = () => { end(false); rej(new Error("cancel")); }, hide = () => { if (document.hidden && stream) { end(true); rej(new Error("cancel")); } };
+    const end = pop => { if (over) return; over = true; if (stream) stream.getTracks().forEach(t => t.stop()); d.remove(); removeEventListener("popstate", back); document.removeEventListener("visibilitychange", hide); if (pop && history.state && history.state.cam) history.back(); };
+    history.pushState({ cam: 1 }, ""); addEventListener("popstate", back); document.addEventListener("visibilitychange", hide);      // the phone's back button closes the camera, not the app
+    d.querySelector("#camx").onclick = () => { end(true); rej(new Error("cancel")); };
+    d.querySelector("#camown").onclick = () => { const f = pickFile(false); end(true); f.then(res, rej); };
+    shot.onclick = () => {
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
+      shot.disabled = true; c.toBlob(b => { end(true); b ? res(b) : rej(new Error("photo")); }, "image/jpeg", 0.92);
+    };
+    v.onplaying = () => { if (v.videoWidth) { shot.disabled = false; msg.textContent = ""; } };
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+      .then(st => { if (over) return st.getTracks().forEach(t => t.stop()); stream = st; v.srcObject = st; v.play().catch(() => {}); })
+      .catch(() => { if (over) return; liveCamOff = true; msg.innerHTML = L("The camera is not allowed here. Tap <b>Phone camera</b> below.", "الكاميرا غير مسموحة هنا. اضغط <b>كاميرا الهاتف</b> في الأسفل."); d.querySelector("#camown").classList.add("hot"); });
   });
 }
 // when was the photo taken? (camera date inside the JPEG) - lets the AI agent spot old gallery photos
@@ -573,7 +604,6 @@ function getModel() {
     await loadTf();
     const meta = await (await fetch("model/metadata.json")).json(); labels = meta.labels; modelMeta = meta;
     const m = await tf.loadLayersModel("model/model.json");
-    tf.tidy(() => m.predict(tf.zeros([1, 224, 224, 3])));
     return m;
   })().catch(e => { modelP = null; throw e; });
   return modelP;
@@ -620,6 +650,20 @@ async function phoneCheck(canvas) {
     return { label: labels[best], conf: Math.round(p[best] * 100) / 100 };
   } catch (e) { console.log("phone model", e); return { label: "", conf: 0 }; }
 }
+
+// our own model gets a short time. If it is still loading, the photo goes to the server AI without waiting; the result is added later
+const within = (p, ms, other) => Promise.race([p.catch(() => other), new Promise(r => setTimeout(r, ms, other))]);
+async function phoneLook(canvas) {
+  const x = await phoneCheck(canvas); x.emb = await phoneFeatures(canvas);
+  const bs = beachScore(x.emb); x.beach = bs; x.ood = bs != null && modelMeta.oodThreshold != null && bs < modelMeta.oodThreshold; return x;
+}
+async function phoneFast(canvas, ms = 2500) {
+  const out = { label: "", conf: 0, emb: null, beach: null, ood: false }; await new Promise(r => setTimeout(r, 60));      // let "Checking…" appear first
+  const job = phoneLook(canvas); job.then(x => { if (!out.label) out.emb = x.emb; }).catch(() => {});
+  const x = await within(job, ms, null); return x ? Object.assign(out, x) : out;
+}
+// the position is already being looked for while the camera is open; a position of the last minute is good enough
+function fastLocation(ms = 6000) { return lastLoc && Date.now() - lastLoc.t < 60e3 ? Promise.resolve(lastLoc) : getLocation(ms); }
 
 // =====================================================================
 // BEACHGOER
@@ -756,6 +800,7 @@ function showRetake(q, photo) {
 let busy = false, demoPhoto = false;
 async function startPhoto(gallery) {
   if (busy) return;
+  if (locState !== "denied") fastLocation(20000).catch(() => {});
   let file; try { file = await pickPhoto(!!gallery); } catch { return; }
   demoPhoto = !!gallery;
   busy = true;
@@ -764,22 +809,22 @@ async function startPhoto(gallery) {
   try {
     const im = await fileToImage(file);
     const p = prepare(im), takenAt = await photoTime(file);
-    const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation().catch(e => (e.message === "locdenied" ? "denied" : null))]);
-    phone.emb = await phoneFeatures(p.model);
     const q = photoQuality(p.model);
     if (!q.ok) { busy = false; return showRetake(q, p.data); }
-    const bs = beachScore(phone.emb);
-    phone.beach = bs; phone.ood = bs != null && modelMeta.oodThreshold != null && bs < modelMeta.oodThreshold;
-    if (loc === "denied") throw new Error("locdenied");
-    $("#s1").className = "ok"; $("#s2").className = loc ? "ok" : ""; $("#s3").className = "on";
-    const item = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ood: phone.ood, beach: phone.beach, takenAt, ...(loc || {}), time: Date.now(), idem: newKey(), ...(demoPhoto ? { demo: true } : {}) };
+    const [phone, loc] = await Promise.all([phoneFast(p.model), fastLocation().catch(e => (e.message === "locdenied" ? "denied" : null))]), noLoc = loc === "denied";      // no location: the photo is still checked
+    if ($("#s1")) { $("#s1").className = "ok"; $("#s2").className = loc && !noLoc ? "ok" : ""; $("#s3").className = "on"; }
+    const item = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ood: phone.ood, beach: phone.beach, takenAt: takenAt || (demoPhoto ? null : Date.now()), ...(loc && !noLoc ? loc : {}), time: Date.now(), idem: newKey(), ...(demoPhoto ? { demo: true } : {}) };
     if (!navigator.onLine) { if (demoPhoto) throw new Error("demooffline"); return showOffline(item, phone); }
     let r;
-    try { r = await api("analyze", item, await userToken()); }
+    const t0 = Date.now();
+    try { r = await api("analyze", item, await userToken());
+      if (r.card && r.card.aiDown && Date.now() - t0 < 9000) {              // the AI was busy: ask once more by itself, so the person does not have to
+        const again = await api("analyze", { ...item, idem: newKey() }, await userToken()).catch(() => null);
+        if (again) { if (r.analysisId) api("discard", { id: r.analysisId }, await userToken()).catch(() => {}); r = again; }
+      } }
     catch (e) { if (e.message === "network") return showOffline(item, phone); throw e; }
-    showAnalysis(r, p.data, phone);
+    showAnalysis(r, p.data, phone); if (noLoc) IN_APP ? showOpenBrowser() : showLocAsk();
   } catch (e) {
-    if (e.message === "locdenied") { showHome(); IN_APP ? showOpenBrowser() : showLocAsk(); return; }
     main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>${L("Not sent", "لم يُرسل")}</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">${L("Try again", "حاول مرة أخرى")}</button><button class="btn ghost" onclick="showDanger()">🚨 ${L("Report without a photo", "أبلغ بدون صورة")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button></div>`;
   } finally { busy = false; }
 }
@@ -904,6 +949,7 @@ async function syncCleanup(it) {
 }
 const RETRY = new Set(["network", "server", "db", "busy", "working", "slow"]);      // problems on our side: the item stays on the phone and is tried again
 let flushing = false;
+const onHome = () => !busy && !!document.getElementById("homeRewards");      // never replace a photo check or its result
 async function flushQueue() {
   const q = queue.get(); if (!q.length || flushing || !navigator.onLine) return;
   flushing = true; const left = [];
@@ -917,10 +963,10 @@ async function flushQueue() {
     } catch (e) { if (RETRY.has(e.message) && (it.tries = (it.tries || 0) + 1) < 8) left.push(it); else toast(L("A saved item could not be accepted: ", "تعذّر قبول عنصر محفوظ: ") + errText(e.message), 6000); }
     loadHome();
   }
-  queue.set(left); flushing = false; if (U.tab === "home" && !U.collect && !current) showHome();
+  queue.set(left); flushing = false; if (onHome()) showHome();
 }
-addEventListener("online", () => { flushQueue(); if (U.tab === "home" && !U.collect && !current) showHome(); });
-addEventListener("offline", () => { if (U.tab === "home" && !U.collect && !current) showHome(); });
+addEventListener("online", () => { flushQueue(); if (onHome()) showHome(); });
+addEventListener("offline", () => { if (onHome()) showHome(); });
 
 // STEP 1: show the AI's analysis. Nothing has been sent yet - the person decides.
 const SEV_COLOR = ["", "#167A6B", "#735B00", "#B4531A", "#C8362C", "#A3221A"];
@@ -997,7 +1043,7 @@ async function sendAnalysis() {
     const r = await api("submit", { id: C.id, userCount: uc, confirmed, idem: C.idem, ...loc }, await userToken());
     current = null;
     if (r.route === "collect") {
-      U.collect = { id: r.collectId, bins: r.bins || [], points: r.points, count: C.card.count, items: C.card.items, pendingReview: !!r.pendingReview, start: Date.now(), until: r.until || Date.now() + 30 * 60e3, photo: C.photo, emb: C.emb || null };
+      U.collect = { id: r.collectId, bins: r.bins || [], points: r.points, count: C.card.count, items: C.card.items, pendingReview: !!r.pendingReview, start: Date.now(), until: r.until || Date.now() + 30 * 60e3, photo: C.photo, emb: C.emb || (C.phone && C.phone.emb) || null };
       store.set("smb_collect", JSON.stringify({ ...U.collect, photo: null }));
       showCollect();
     } else showSent(r, C);
@@ -1102,8 +1148,8 @@ async function finishCollect(manual) {
   main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>🤖 ${L("Checking your photo", "جارٍ فحص صورتك")}</h2></div>`;
   try {
     const p = prepare(await fileToImage(file));
-    const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), isDemoUser() || manualOk ? getLocation(8000).catch(() => ({})) : getLocation(), photoTime(file)]);
-    const sim = similarity(C.emb, await phoneFeatures(p.model));
+    const [phone, loc, takenAt] = await Promise.all([phoneFast(p.model), isDemoUser() || manualOk ? getLocation(8000).catch(() => ({})) : getLocation(), photoTime(file)]);
+    const sim = similarity(C.emb, phone.emb);
     const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: takenAt || Date.now(), ...loc, time: Date.now(), idem: newKey(), ...(manualOk ? { manual: true } : {}), ...(qrScan() ? { qr: qrScan() } : {}) };
     if (C.offline || !navigator.onLine) return saveDropForLater(C, drop);
     let r;
@@ -1430,7 +1476,8 @@ if (!store.get("smb_acc")) { store.set("smb_collect", null); U.collect = null; }
 { const q = new URLSearchParams(location.search).get("bin"); if (q && /^[\w-]+\.[\w-]+$/.test(q)) { store.set("smb_qr", JSON.stringify({ q, t: Date.now() })); history.replaceState(null, "", location.pathname); } }
 if (store.get("smb_demo")) for (const k of ["smb_demo", "smb_u", "smb_acc", "smb_collect", "smb_queue", "smb_bins"]) store.set(k, null);      // phones that opened the old example data
 applyLang(); iconize(document.querySelector("header")); userTabs(); !store.get("smb_acc") ? (U.token ? loadHome().then(() => store.get("smb_acc") ? userGo("home") : showGate()) : showGate()) : (U.collect ? showCollect() : showHome()); if (store.get("smb_acc")) loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); (() => { const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
-  if (!slow) setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => getModel().catch(() => {})), 8000); })();
+  if (!slow) setTimeout(() => ["tf.min.js", "model/metadata.json", "model/model.json", "model/group1-shard1of1.bin"].forEach(f => fetch(f, { priority: "low" }).catch(() => {})), 3000); })();      // only download; starting it here made the page freeze
+{ let t = 0; try { t = +sessionStorage.getItem("smb_cam") || 0; } catch {} camFlag(""); if (t && Date.now() - t < 10 * 60e3) toast(L("Your phone closed the app while the camera was open. Please take the photo again.", "أغلق هاتفك التطبيق أثناء فتح الكاميرا. يرجى التقاط الصورة مرة أخرى."), 7000); }
 </script>
 
 </body>
