@@ -1,5 +1,13 @@
 # Save My Beach – full system
 
+## Open our 3 apps
+
+| App | Link | How to enter |
+| --- | --- | --- |
+| **1. Visitors** | **https://savemybeach.onrender.com** | Create an account (only a username and a password) |
+| **2. Beach guards** | **https://savemybeach3.onrender.com** | Press **Try demo** (code `2026`, view only) |
+| **3. Municipality** | **https://savemybeach-municipality.onrender.com** | Press **Try the demo** (`municipality-demo` / `mamzar2026`, view only) |
+
 Save My Beach keeps beaches clean and protects marine life with **no sensors on the beach**: beach visitors are the
 detectors and **Groq AI** looks at every photo they send. Fixed safety rules on the server decide what may be picked up.
 
@@ -26,16 +34,6 @@ Beaches face three problems:
 1. **Clean-ups are rare.** Volunteers clean a few times a year, but trash arrives every day.
 2. **Alerts come late.** Guards cannot watch the whole beach, so oil spills and endangered marine animals are found too late.
 3. **No data.** Municipalities don't know how much trash each beach has or how much is collected.
-
-## Try it live
-
-| App | Address |
-| --- | --- |
-| Visitor app (scan the poster QR) | https://savemybeach.onrender.com |
-| Beach guard app (demo code: `2026`) | https://savemybeach3.onrender.com |
-| Municipality dashboard (demo: `municipality-demo` / `mamzar2026`) | https://savemybeach-municipality.onrender.com |
-
-The demo logins are view only.
 
 ## What is in this repository
 
