@@ -4,19 +4,27 @@ Save My Beach keeps beaches clean and protects marine life with **no sensors on 
 
 University of Dubai · Tatweer Hackathon Edition 2 · Track 1: Environment
 
-## Try it now
+## The three live views
 
-| App | Link | How to enter |
-|---|---|---|
-| **1. Visitors** | https://savemybeach.onrender.com | Create an account (only a username and a password) |
-| **2. Beach guards** | https://savemybeach3.onrender.com | Press **Try demo** (view only) |
-| **3. Municipality** | https://savemybeach-municipality.onrender.com | Press **Try the demo** (view only) |
+| | Beach visitor view | Beach guard view | Municipality view |
+|---|---|---|---|
+| **Link** | **https://savemybeach.onrender.com** | **https://savemybeach3.onrender.com** | **https://savemybeach-municipality.onrender.com** |
+| **How to enter** | Create an account (only a username and a password) | Press **Try demo** (view only) | Press **Try the demo** (view only) |
+| **What you see** | Photograph trash; the AI says if it is safe to pick up, then leads you to a bin | Live map, danger alerts, geotagged bins | Alerts and clean-up totals per beach, no names |
+
+<p>
+<img src="media/photos/visitor_bottle_safe_to_pick_up.jpg" width="31%" alt="Visitor view: a plastic bottle, safe to pick up">
+<img src="media/photos/guard_live_map.jpg" width="31%" alt="Beach guard view: live map">
+<img src="media/photos/guard_tagged_bins.jpg" width="31%" alt="Beach guard view: geotagged bins">
+</p>
+
+<img src="media/photos/municipality_dashboard.jpg" width="95%" alt="Municipality view: the two clean-ups from our test at Al Mamzar Beach">
 
 The demo logins are in the [README](README.md). The apps run on Render's free plan, so the first visit can take about 30 seconds to wake up.
 
 ## Contents
 
-1. [Proof: the system working](#1-proof-the-system-working)
+1. [Proof: real user tests](#1-proof-real-user-tests)
 2. [How it works: data flow and structure](#2-how-it-works-data-flow-and-structure)
 3. [Technical notes: how the code works and how to run it](#3-technical-notes-how-the-code-works-and-how-to-run-it)
 4. [Novelty: what is new and where to see it](#4-novelty-what-is-new-and-where-to-see-it)
@@ -25,18 +33,42 @@ The demo logins are in the [README](README.md). The apps run on Render's free pl
 
 ---
 
-## 1. Proof: the system working
+## 1. Proof: real user tests
 
-### ▶️ Video: real visitors using Save My Beach at Al Mamzar Beach
+### ▶️ Video: our user tests at Al Mamzar Beach (2 min 40 s)
 
-<!-- PASTE THE VIDEO LINK ON THE NEXT LINE (replace the whole line). Get the link by dragging the video into a GitHub Issue comment box, or use an unlisted YouTube link. -->
-**VIDEO LINK GOES HERE**
+**[Watch the user-test video](https://github.com/medhanitgeda41-max/savemybeach_judge_display/blob/main/media/Save_My_Beach_User_Tests.mp4)** · [direct link to the .mp4](https://github.com/medhanitgeda41-max/savemybeach_judge_display/raw/main/media/Save_My_Beach_User_Tests.mp4)
 
 What the video shows:
 
-- Two visitors at Al Mamzar Beach photograph trash, follow the app to the nearest geotagged bin, and send the proof photo.
-- The clean-ups then appear in the guard app and on the municipality dashboard.
-- Feedback from one of the testers.
+- **Use case 1:** a visitor spots a plastic bottle on the sand, photographs it, the AI says it is safe to pick up, and the app leads them to a geotagged bin. They send the proof photo and get **+5 points**.
+- **Use case 2:** a new tester at the rocky end of the beach does the same with a paper cup.
+- **Feedback** from one of our testers, sent to us on WhatsApp.
+- **The guard's view** after the two clean-ups.
+
+### Photos from the test
+
+<p>
+<img src="media/photos/test_tester_with_points.jpg" width="31%" alt="A tester showing his points after the clean-up">
+<img src="media/photos/test_bottle_into_bin.jpg" width="31%" alt="The plastic bottle going into a geotagged bin">
+<img src="media/photos/test_points_at_the_bin.jpg" width="31%" alt="+5 points shown at the bin">
+</p>
+<p>
+<img src="media/photos/visitor_bottle_safe_to_pick_up.jpg" width="31%" alt="AI result: a single plastic bottle, safe to pick up">
+<img src="media/photos/visitor_cup_safe_to_pick_up.jpg" width="31%" alt="AI result: a single cup, safe to pick up">
+<img src="media/photos/visitor_allow_location.jpg" width="31%" alt="The visitor app asks for location">
+</p>
+<p>
+<img src="media/photos/guard_tagged_bins.jpg" width="31%" alt="Guard app: the geotagged bins">
+<img src="media/photos/guard_live_map.jpg" width="31%" alt="Guard app: live map">
+<img src="media/photos/guard_alerts.jpg" width="31%" alt="Guard app: no dangerous alerts after the safe clean-ups">
+</p>
+
+Left to right, top to bottom:
+
+- A tester with his points; the bottle going into a geotagged bin; +5 points at the bin.
+- The AI's result for the bottle and the cup (safe to pick up, with how to do it); the location request.
+- The guard app: the geotagged bins, the live map, and the alert list (empty, because both items were safe).
 
 Save My Beach has no hardware. It is three phone web apps and one server, all live at the links above.
 
@@ -139,7 +171,7 @@ flowchart LR
 |---|---|
 | Visitor app, guard app, municipality dashboard (Render) | **Live** |
 | Server (Cloudflare Worker), database (Firebase), photo AI (Groq) | **Live** |
-| Field test at Al Mamzar Beach (two visitors, two clean-ups) | **Real** (see the video in section 1) |
+| Field test at Al Mamzar Beach (two visitors, two clean-ups) | **Real** (see the video and photos in section 1, and the 2 clean-ups on the municipality view) |
 | Geotagged bins at Al Mamzar | **Real**, but tagged by our team, because no beach guards were available |
 | Guard and municipality **demo** logins | **Sample data**, view only |
 | 50% drink discount | Codes are created, but **no shop honours them yet**: the beach team could not connect us with a shop |
