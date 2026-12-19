@@ -37,7 +37,9 @@ The demo logins are in the [README](README.md). The apps run on Render's free pl
 
 ### ▶️ Video: our user tests at Al Mamzar Beach (2 min 40 s)
 
-**[Watch the user-test video](https://github.com/medhanitgeda41-max/savemybeach_judge_display/blob/main/media/Save_My_Beach_User_Tests.mp4)** · [direct link to the .mp4](https://github.com/medhanitgeda41-max/savemybeach_judge_display/raw/main/media/Save_My_Beach_User_Tests.mp4)
+**[Watch the user-test video on Google Drive](https://drive.google.com/file/d/1IU-MjiwfprnvSPV6YXKThoIY_5X0y8Le/view?usp=sharing)**
+
+https://drive.google.com/file/d/1IU-MjiwfprnvSPV6YXKThoIY_5X0y8Le/view?usp=sharing
 
 What the video shows:
 
