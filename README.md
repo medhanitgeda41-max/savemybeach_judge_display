@@ -45,6 +45,7 @@ Beaches face three problems:
 | `guard-app/` | Beach guard web app | Static site (Render) |
 | `municipality-dashboard/` | Municipality dashboard | Static site (Render) |
 | `cloudflare-worker/` | The server (`savemybeach-worker.js`), `wrangler.toml`, Firebase rules | Cloudflare Worker |
+| `media/` | The user-test video and photos from Al Mamzar Beach (shown in `JUDGES.md`) | — |
 
 ```
  Visitor app ─┐
