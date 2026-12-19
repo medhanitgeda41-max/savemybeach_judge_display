@@ -1,5 +1,7 @@
 # Save My Beach – full system
 
+> **Judges: start with [JUDGES.md](JUDGES.md)**. It has the video, the data flow, how the code works, what is new, and what is live vs sample data.
+
 ## Open our 3 apps
 
 | App | Link | How to enter |
